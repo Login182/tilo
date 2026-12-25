@@ -630,27 +630,11 @@ const thunder=(ac,out,T,hits,lead,{pan=0,size=1}={})=>{const R=Math.random,sr=ac
 // Зал и общая громкость: короткое эхо и ограничитель, чтобы удары подряд не хрипели.
 const hall=ac=>{const i=ac.createGain(),wet=ac.createGain(),e=ac.createConvolver(),lim=ac.createDynamicsCompressor(),o=ac.createGain(),sr=ac.sampleRate,b=ac.createBuffer(2,sr*1.5|0,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);let p=0;for(let n=0;n<d.length;n++){const t=n/sr,k=Math.max(.06,.55*Math.exp(-t*5));p+=k*(Math.random()*2-1-p);d[n]=p*Math.exp(-t*4.2)*(t<.012?t/.012:1)}}
  e.buffer=b;wet.gain.value=.5;lim.threshold.value=-14;lim.ratio.value=8;lim.attack.value=.001;lim.release.value=.16;o.gain.value=.5;i.connect(lim);i.connect(e).connect(wet).connect(lim);lim.connect(o).connect(ac.destination);return i};
-// Фон: тёмный зал, тихий и тёплый. Аккорды медленно перетекают друг в друга, под ними воздух зала, изредка далёкая мягкая нота, как пылинка на свету. Не повторяется по кругу.
-const ambient=(ac,out)=>{const R=Math.random,sr=ac.sampleRate,bus=ac.createGain(),dry=ac.createGain(),wet=ac.createGain(),e=ac.createConvolver(),b=ac.createBuffer(2,sr*4,sr);
- for(let c=0;c<2;c++){const d=b.getChannelData(c);let p=0;for(let n=0;n<d.length;n++){const t=n/sr;p+=(.05+.4*Math.exp(-t*2.2))*(R()*2-1-p);d[n]=p*Math.exp(-t*1.5)*Math.min(1,t/.05,(4-t)*2)}}
- e.buffer=b;dry.gain.value=.55;wet.gain.value=.8;bus.connect(dry).connect(out);const cut=ac.createBiquadFilter();cut.type='highpass';cut.frequency.value=170;bus.connect(cut).connect(e).connect(wet).connect(out);
- const N=ac.createBuffer(1,sr*7,sr),d=N.getChannelData(0);let p=0;for(let i=0;i<d.length;i++){p=.985*p+.015*(R()*2-1);d[i]=p*8}for(let i=0,k=sr*.5|0;i<k;i++)d[i]=d[i]*Math.sqrt(i/k)+d[d.length-k+i]*Math.sqrt(1-i/k);
- const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain(),l=ac.createOscillator(),m=ac.createGain();s.buffer=N;s.loop=true;s.loopEnd=6.5;f.type='bandpass';f.frequency.value=320;f.Q.value=.5;v.gain.value=.035;l.frequency.value=.06;m.gain.value=.016;l.connect(m).connect(v.gain);s.connect(f).connect(v).connect(bus);s.start();l.start();
- const CH=[[73.42,146.83,220,261.63,329.63],[58.27,146.83,174.61,220,261.63],[87.31,130.81,220,261.63,392],[65.41,130.81,196,293.66,329.63]];
- const tone=(T,hz,type,g,up,hold,down,cut,pan)=>{const v=ac.createGain(),f=ac.createBiquadFilter(),q=ac.createStereoPanner();f.type='lowpass';f.Q.value=.3;f.frequency.setValueAtTime(cut*.6,T);f.frequency.linearRampToValueAtTime(cut,T+up+hold*.5);f.frequency.linearRampToValueAtTime(cut*.5,T+up+hold+down);v.gain.setValueAtTime(0,T);v.gain.linearRampToValueAtTime(g,T+up);v.gain.setValueAtTime(g,T+up+hold);v.gain.linearRampToValueAtTime(0,T+up+hold+down);q.pan.value=pan;for(const c of hz<100?[0]:[-6,5]){const o=ac.createOscillator();o.type=type;o.frequency.value=hz;o.detune.value=c+R()*3;o.connect(f);o.start(T);o.stop(T+up+hold+down+.05)}f.connect(v).connect(q).connect(bus)};
- let n=0,next=0,note=6;
- // Пишем вперёд на пару секунд: таймеры браузера неточные, часы звука точные.
- return till=>{while(next<till){const c=CH[n%CH.length],T=next;c.forEach((hz,i)=>tone(T+(n?R()*1.2:0),hz,i?'sawtooth':'triangle',[.034,.03,.036,.034,.024][i],n?4.5:2,5,5.5,i?620+R()*380:300,(i%2?1:-1)*i*.16));n++;next=T+9.5+(n===1?-2.5:0)}
-  while(note<till){const c=CH[Math.max(0,n-1)%CH.length],hz=c[2+R()*3|0]*2;tone(note,hz,'sine',.011+R()*.008,.09,.05,2.6,2600,R()*1.4-.7);if(R()<.35)tone(note+.42+R()*.3,hz*1.5,'sine',.007,.09,.05,2.4,2600,R()*1.4-.7);note+=5+R()*7}}};
-const LOUD=1.2;
-const sound=(()=>{let ac=null,out,bed,play,on=false,show=null,tick,rest;const b=$('snd');
- const fade=(v,t)=>{bed.gain.cancelScheduledValues(ac.currentTime);bed.gain.setTargetAtTime(v,ac.currentTime,t)};
- // Молния звучит только на первом экране. Фон на миг уступает удару и возвращается.
- const boom=(hits,lead,o)=>{if(!on||ac.state!=='running'||document.hidden)return;const T=ac.currentTime+.012;thunder(ac,out,T,hits,lead,o);bed.gain.setTargetAtTime(LOUD*.35,T+hits[0][0]/1000,.03);bed.gain.setTargetAtTime(LOUD,T+hits.at(-1)[0]/1000+.35,.7)};
+const sound=(()=>{let ac=null,out,on=false,show=null;const b=$('snd');
+ // Молния звучит только на первом экране.
+ const boom=(hits,lead,o)=>{if(on&&ac.state==='running'&&!document.hidden)thunder(ac,out,ac.currentTime+.012,hits,lead,o)};
  // Телефон в беззвучном режиме молчит, и музыку в наушниках сайт не перебивает.
- b.onclick=async()=>{on=!on;b.setAttribute('aria-pressed',on);clearTimeout(rest);if(!on){fade(0,.12);rest=setTimeout(()=>{clearInterval(tick);ac.suspend()},700);return}
-  if(!ac){try{navigator.audioSession.type='ambient'}catch{}ac=new(window.AudioContext||webkitAudioContext)();out=hall(ac);bed=ac.createGain();bed.gain.value=0;bed.connect(ac.destination);play=ambient(ac,bed)}
-  await ac.resume();if(!on)return;clearInterval(tick);const go=()=>play(ac.currentTime+3);go();tick=setInterval(go,1000);fade(LOUD,.9);show?.()};
+ b.onclick=async()=>{on=!on;b.setAttribute('aria-pressed',on);if(!on)return void ac?.suspend();if(!ac){try{navigator.audioSession.type='ambient'}catch{}ac=new(window.AudioContext||webkitAudioContext)();out=hall(ac)}await ac.resume();if(on&&!show?.())boom([[60,.8],[190,.6]],60,{size:.7})};
  document.addEventListener('visibilitychange',()=>{if(ac&&on)document.hidden?ac.suspend():ac.resume()});if(still.matches||!(window.AudioContext||window.webkitAudioContext))b.hidden=true;
  return{boom,set first(f){show=f}}})();
 // Ломаная от a к b: середину каждого отрезка сдвигаем вбок, с каждым разом слабее.
@@ -717,7 +701,7 @@ const plan=()=>{moves=[];if(!ready)return;for(const [a,b] of R()<.55?[[2700,3300
 const sway=ms=>{for(const [t,p] of moves){const q=ms-t,z=p.at(-1)[0];if(q<0||q>z+60)continue;let i=1;while(i<p.length-1&&q>p[i][0])i++;const [a,b]=[p[i-1],p[i]],f=ease(CL((q-a[0])/(b[0]-a[0])));move(q>=z?0:a[1]+(b[1]-a[1])*f);return}if(S)move(0)};
 const hit=()=>{strike();plan()};
 // Включили звук, пока экран на виду, — удар сразу. Во вступлении молния и так вот-вот ударит.
-sound.first=()=>{const r=box.getBoundingClientRect();if(!still.matches&&r.bottom>innerHeight*.35&&struck){move0();hit()}};
+sound.first=()=>{const r=box.getBoundingClientRect();if(r.bottom<innerHeight*.35)return false;if(struck){move0();hit()}return true};
 const loop=()=>{const now=performance.now(),q=now-intro;
  if(intro>=0){if(q>=-140&&q<DOWN+STAY+UP)scroll(q);else if(q>=0)intro=-2,move(0);if(!struck&&q>DOWN+STAY+UP-190){struck=true;hit()}}
  else if(struck){if(now-t0>9000){move0();hit()}else sway(now-t0)}
