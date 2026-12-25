@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#090A0A">
+<title>Тренировка в TILO</title>
+<meta property="og:title" content="Тренировка в TILO">
+<meta property="og:description" content="Посмотри упражнения и добавь себе">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tilofit.app/w/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<style>
+@font-face { font-family: Manrope; font-weight: 500; font-display: swap; src: url(manrope-500.woff2) format('woff2'); }
+@font-face { font-family: Manrope; font-weight: 700; font-display: swap; src: url(manrope-700.woff2) format('woff2'); }
+:root { color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: #090A0A; -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; display: flex; flex-direction: column; font: 500 15px/21px Manrope, system-ui, sans-serif; color: #F6F7F5;
+  background: radial-gradient(120% 340px at 50% calc(100% + 60px), rgba(246,247,245,.13), transparent) no-repeat fixed; }
+main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 18px 20px; display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
+.logo { height: 26px; align-self: flex-start; margin-bottom: 20px; }
+.author { display: flex; align-items: center; gap: 12px; }
+.letter { flex: none; width: 44px; height: 44px; border-radius: 22px; background: #F6F7F5; color: #090A0A; display: grid; place-items: center; font-weight: 700; font-size: 19px; }
+.from { font-weight: 700; font-size: 16px; }
+.quiet { font-size: 13px; line-height: 18px; color: #959A97; }
+h1 { margin-top: 20px; font-size: 34px; line-height: 38px; letter-spacing: -1.2px; }
+.sub { margin: 6px 0 14px; color: #C4C7C4; }
+section { background: #000; border-radius: 28px; padding: 18px 22px; }
+h2 { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; font-weight: 500; color: #C4C7C4; }
+ul { list-style: none; padding: 0; }
+li { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+li > div { flex: 1; min-width: 0; }
+.pic { flex: none; width: 56px; height: 56px; overflow: hidden; }
+.pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.name { font-weight: 700; font-size: 16px; line-height: 20px; margin-bottom: 2px; }
+.plan { flex: none; font-weight: 700; font-size: 17px; white-space: nowrap; }
+footer { position: sticky; bottom: 0; width: 100%; max-width: 520px; margin: 0 auto; padding: 28px 18px calc(16px + env(safe-area-inset-bottom)); text-align: center;
+  background: linear-gradient(transparent, #0D0E0E 24px); }
+.open { display: grid; place-items: center; min-height: 56px; border-radius: 28px; background: #C8FF4D; color: #0B0D09; font-weight: 700; font-size: 16px; text-decoration: none; }
+.open:active { opacity: .85; }
+.open:focus-visible { outline: 3px solid #F6F7F5; outline-offset: 3px; }
+footer p { margin-top: 10px; }
+.empty { margin: auto 0; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="logo.svg" alt="TILO" width="115" height="26">
+  <div id="workout" hidden>
+    <div class="author"><div class="letter" id="letter" aria-hidden="true"></div><div><div class="from" id="from"></div><div class="quiet">Делится тренировкой</div></div></div>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+  </div>
+  <div class="empty" id="empty" hidden><h1 id="emptyTitle"></h1><p class="sub" id="emptyText"></p></div>
+</main>
+<footer id="footer" hidden>
+  <a class="open" id="open">Открыть в TILO</a>
+  <p class="quiet" id="hint">Там можно добавить тренировку себе</p>
+</footer>
+<noscript><p style="padding: 0 18px 40px; text-align: center">Чтобы увидеть тренировку, включи JavaScript.</p></noscript>
+<script src="page.js"></script>
+</body>
+</html>
