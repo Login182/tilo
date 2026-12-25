@@ -17,7 +17,11 @@
 <script>// Старые ссылки на тренировки вели в корень, теперь их страничка в /w/.
 if(location.hash.startsWith('#w='))location.replace('w/'+location.hash)</script>
 <script>// Язык: выбранный раньше, из адреса (?lang=uk) или первый знакомый из браузера, иначе английский. Нужен до первой картинки.
-{let s;try{s=localStorage.getItem('tilo-lang')}catch{}const ok=x=>/^(ru|uk|en)$/.test(x)&&x,l=ok(new URLSearchParams(location.search).get('lang'))||ok(s)||(navigator.languages||[navigator.language||'']).map(x=>x.slice(0,2).toLowerCase()).find(ok)||'en';window.TILO={lang:l,scr:l==='ru'?'ru':'uk'};document.documentElement.lang=l}</script>
+{let s;try{s=localStorage.getItem('tilo-lang')}catch{}const ok=x=>/^(ru|uk|en)$/.test(x)&&x,all=(navigator.languages||[navigator.language||'']).map(x=>x.slice(0,2).toLowerCase());
+// В Украине сайт на украинском, даже если телефон на русском. Страну видно по часовому поясу. За границей хватает украинского в списке языков.
+let zone='';try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{}
+const ua=/^Europe\/(Kyiv|Kiev|Uzhgorod|Zaporozhye)$/.test(zone)||all[0]==='ru'&&all.includes('uk');
+const l=ok(new URLSearchParams(location.search).get('lang'))||ok(s)||(ua?'uk':all.find(ok)||'en');window.TILO={lang:l,scr:l==='ru'?'ru':'uk'};document.documentElement.lang=l}</script>
 <style>
 :root{color-scheme:dark;--bg:#050606;--ink:#F5F6F4;--soft:#B9BDB9;--mute:#868B86;--lime:#C8FF4D;--mint:#65E7AD;--blue:#65C9FF;--fill:rgba(245,246,244,.09);--side:max(24px,5vw,(100vw - 1320px)/2)}
 *{box-sizing:border-box;min-width:0}
