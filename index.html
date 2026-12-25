@@ -630,11 +630,27 @@ const thunder=(ac,out,T,hits,lead,{pan=0,size=1}={})=>{const R=Math.random,sr=ac
 // Зал и общая громкость: короткое эхо и ограничитель, чтобы удары подряд не хрипели.
 const hall=ac=>{const i=ac.createGain(),wet=ac.createGain(),e=ac.createConvolver(),lim=ac.createDynamicsCompressor(),o=ac.createGain(),sr=ac.sampleRate,b=ac.createBuffer(2,sr*1.5|0,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);let p=0;for(let n=0;n<d.length;n++){const t=n/sr,k=Math.max(.06,.55*Math.exp(-t*5));p+=k*(Math.random()*2-1-p);d[n]=p*Math.exp(-t*4.2)*(t<.012?t/.012:1)}}
  e.buffer=b;wet.gain.value=.5;lim.threshold.value=-14;lim.ratio.value=8;lim.attack.value=.001;lim.release.value=.16;o.gain.value=.5;i.connect(lim);i.connect(e).connect(wet).connect(lim);lim.connect(o).connect(ac.destination);return i};
-const sound=(()=>{let ac=null,out,on=false,show=null;const b=$('snd');
- // Кадр опоздал — первые вспышки уже прошли, звучат оставшиеся.
- const boom=(hits,lead,o)=>{hits=hits.filter(([t])=>t>0);if(on&&hits.length&&ac.state==='running'&&!document.hidden)thunder(ac,out,ac.currentTime+.012,hits,Math.min(lead,hits[0][0]),o)};
+// Фон: тёмный зал, тихий и тёплый. Аккорды медленно перетекают друг в друга, под ними воздух зала, изредка далёкая мягкая нота, как пылинка на свету. Не повторяется по кругу.
+const ambient=(ac,out)=>{const R=Math.random,sr=ac.sampleRate,bus=ac.createGain(),dry=ac.createGain(),wet=ac.createGain(),e=ac.createConvolver(),b=ac.createBuffer(2,sr*4,sr);
+ for(let c=0;c<2;c++){const d=b.getChannelData(c);let p=0;for(let n=0;n<d.length;n++){const t=n/sr;p+=(.05+.4*Math.exp(-t*2.2))*(R()*2-1-p);d[n]=p*Math.exp(-t*1.5)*Math.min(1,t/.05,(4-t)*2)}}
+ e.buffer=b;dry.gain.value=.55;wet.gain.value=.8;bus.connect(dry).connect(out);const cut=ac.createBiquadFilter();cut.type='highpass';cut.frequency.value=170;bus.connect(cut).connect(e).connect(wet).connect(out);
+ const N=ac.createBuffer(1,sr*7,sr),d=N.getChannelData(0);let p=0;for(let i=0;i<d.length;i++){p=.985*p+.015*(R()*2-1);d[i]=p*8}for(let i=0,k=sr*.5|0;i<k;i++)d[i]=d[i]*Math.sqrt(i/k)+d[d.length-k+i]*Math.sqrt(1-i/k);
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain(),l=ac.createOscillator(),m=ac.createGain();s.buffer=N;s.loop=true;s.loopEnd=6.5;f.type='bandpass';f.frequency.value=320;f.Q.value=.5;v.gain.value=.035;l.frequency.value=.06;m.gain.value=.016;l.connect(m).connect(v.gain);s.connect(f).connect(v).connect(bus);s.start();l.start();
+ const CH=[[73.42,146.83,220,261.63,329.63],[58.27,146.83,174.61,220,261.63],[87.31,130.81,220,261.63,392],[65.41,130.81,196,293.66,329.63]];
+ const tone=(T,hz,type,g,up,hold,down,cut,pan)=>{const v=ac.createGain(),f=ac.createBiquadFilter(),q=ac.createStereoPanner();f.type='lowpass';f.Q.value=.3;f.frequency.setValueAtTime(cut*.6,T);f.frequency.linearRampToValueAtTime(cut,T+up+hold*.5);f.frequency.linearRampToValueAtTime(cut*.5,T+up+hold+down);v.gain.setValueAtTime(0,T);v.gain.linearRampToValueAtTime(g,T+up);v.gain.setValueAtTime(g,T+up+hold);v.gain.linearRampToValueAtTime(0,T+up+hold+down);q.pan.value=pan;for(const c of hz<100?[0]:[-6,5]){const o=ac.createOscillator();o.type=type;o.frequency.value=hz;o.detune.value=c+R()*3;o.connect(f);o.start(T);o.stop(T+up+hold+down+.05)}f.connect(v).connect(q).connect(bus)};
+ let n=0,next=0,note=6;
+ // Пишем вперёд на пару секунд: таймеры браузера неточные, часы звука точные.
+ return till=>{while(next<till){const c=CH[n%CH.length],T=next;c.forEach((hz,i)=>tone(T+(n?R()*1.2:0),hz,i?'sawtooth':'triangle',[.034,.03,.036,.034,.024][i],n?4.5:2,5,5.5,i?620+R()*380:300,(i%2?1:-1)*i*.16));n++;next=T+9.5+(n===1?-2.5:0)}
+  while(note<till){const c=CH[Math.max(0,n-1)%CH.length],hz=c[2+R()*3|0]*2;tone(note,hz,'sine',.011+R()*.008,.09,.05,2.6,2600,R()*1.4-.7);if(R()<.35)tone(note+.42+R()*.3,hz*1.5,'sine',.007,.09,.05,2.4,2600,R()*1.4-.7);note+=5+R()*7}}};
+const LOUD=1.2;
+const sound=(()=>{let ac=null,out,bed,play,on=false,show=null,tick,rest;const b=$('snd');
+ const fade=(v,t)=>{bed.gain.cancelScheduledValues(ac.currentTime);bed.gain.setTargetAtTime(v,ac.currentTime,t)};
+ // Молния звучит только на первом экране. Фон на миг уступает удару и возвращается.
+ const boom=(hits,lead,o)=>{if(!on||ac.state!=='running'||document.hidden)return;const T=ac.currentTime+.012;thunder(ac,out,T,hits,lead,o);bed.gain.setTargetAtTime(LOUD*.35,T+hits[0][0]/1000,.03);bed.gain.setTargetAtTime(LOUD,T+hits.at(-1)[0]/1000+.35,.7)};
  // Телефон в беззвучном режиме молчит, и музыку в наушниках сайт не перебивает.
- b.onclick=async()=>{on=!on;b.setAttribute('aria-pressed',on);if(!on)return void ac.suspend();if(!ac){try{navigator.audioSession.type='ambient'}catch{}ac=new(window.AudioContext||webkitAudioContext)();out=hall(ac)}await ac.resume();if(on&&!show?.())boom([[60,.8],[190,.6]],60,{size:.7})};
+ b.onclick=async()=>{on=!on;b.setAttribute('aria-pressed',on);clearTimeout(rest);if(!on){fade(0,.12);rest=setTimeout(()=>{clearInterval(tick);ac.suspend()},700);return}
+  if(!ac){try{navigator.audioSession.type='ambient'}catch{}ac=new(window.AudioContext||webkitAudioContext)();out=hall(ac);bed=ac.createGain();bed.gain.value=0;bed.connect(ac.destination);play=ambient(ac,bed)}
+  await ac.resume();if(!on)return;clearInterval(tick);const go=()=>play(ac.currentTime+3);go();tick=setInterval(go,1000);fade(LOUD,.9);show?.()};
  document.addEventListener('visibilitychange',()=>{if(ac&&on)document.hidden?ac.suspend():ac.resume()});if(still.matches||!(window.AudioContext||window.webkitAudioContext))b.hidden=true;
  return{boom,set first(f){show=f}}})();
 // Ломаная от a к b: середину каждого отрезка сдвигаем вбок, с каждым разом слабее.
@@ -701,7 +717,7 @@ const plan=()=>{moves=[];if(!ready)return;for(const [a,b] of R()<.55?[[2700,3300
 const sway=ms=>{for(const [t,p] of moves){const q=ms-t,z=p.at(-1)[0];if(q<0||q>z+60)continue;let i=1;while(i<p.length-1&&q>p[i][0])i++;const [a,b]=[p[i-1],p[i]],f=ease(CL((q-a[0])/(b[0]-a[0])));move(q>=z?0:a[1]+(b[1]-a[1])*f);return}if(S)move(0)};
 const hit=()=>{strike();plan()};
 // Включили звук, пока экран на виду, — удар сразу. Во вступлении молния и так вот-вот ударит.
-sound.first=()=>{const r=box.getBoundingClientRect();if(still.matches||r.bottom<innerHeight*.35)return false;if(struck){move0();hit()}return true};
+sound.first=()=>{const r=box.getBoundingClientRect();if(!still.matches&&r.bottom>innerHeight*.35&&struck){move0();hit()}};
 const loop=()=>{const now=performance.now(),q=now-intro;
  if(intro>=0){if(q>=-140&&q<DOWN+STAY+UP)scroll(q);else if(q>=0)intro=-2,move(0);if(!struck&&q>DOWN+STAY+UP-190){struck=true;hit()}}
  else if(struck){if(now-t0>9000){move0();hit()}else sway(now-t0)}
@@ -747,7 +763,7 @@ const record=()=>{
 // Рекорд: две молнии прилетают из темноты по бокам телефона прямо в записанный подход. Тот же удар, что на первом экране.
 function strike(slot,onHit){
  const cv=$('bolt'),g=cv.getContext('2d'),R=Math.random,HIT=[[170,1,85],[320,.75,70],[460,1,180]],t0=performance.now(),sparks=[];let id=0,hits=0,prev=t0,B=null,arcs=[],arcT=0;
- sound.boom(HIT,170,{size:.6});fly();fly=()=>{cancelAnimationFrame(id);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);fly=()=>{}};
+ fly();fly=()=>{cancelAnimationFrame(id);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);fly=()=>{}};
  const frame=()=>{const now=performance.now(),ms=now-t0,dt=Math.min(.033,Math.max(0,(now-prev)/1000));prev=now;if(ms>1700)return fly();
   const c=cv.getBoundingClientRect(),b=slot.getBoundingClientRect(),p=cv.parentNode.getBoundingClientRect(),r=Math.min(2,devicePixelRatio||1),w=Math.round(c.width*r),h=Math.round(c.height*r),z=Math.max(.7,Math.min(1.5,p.width/250)),to=[b.left+b.width/2-c.left,b.top+b.height/2-c.top];if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   if(!B)B=[-1,1].map(s=>{const from=[p.left-c.left+p.width/2+s*p.width*(.76+R()*.12),to[1]-p.height*(.1+R()*.24)],m=jag(from,to,.4,7),L=Math.hypot(to[0]-from[0],to[1]-from[1]),twigs=[];
@@ -816,7 +832,7 @@ const frame=()=>{const now=performance.now(),ms=now-t0,dt=Math.min(.033,Math.max
  // Дальний конец растворяется в темноте.
  if(ms<1500){g.globalCompositeOperation='destination-out';g.globalAlpha=1;for(const {from:[X,Y],to} of B){const q=Math.min(150*z,Math.hypot(to[0]-X,to[1]-Y)*.5),c=g.createRadialGradient(X,Y,8,X,Y,q);c.addColorStop(0,'#000');c.addColorStop(.45,'rgba(0,0,0,.62)');c.addColorStop(1,'transparent');g.fillStyle=c;g.fillRect(X-q,Y-q,2*q,2*q)}g.globalCompositeOperation='source-over'}
  if(ms>1700&&Math.abs(1-o)<.002&&Math.abs(v)<.01&&!sparks.length){o=1;v=j=0;set();g.clearRect(0,0,c.width,c.height);return}set();id=requestAnimationFrame(frame)};
-const fan=()=>{const b=box.getBoundingClientRect();if(!burst){if(b.top<-b.height*.3){burst=2;o=1;set()}else if(b.top<innerHeight*.62){burst=1;t0=prev=performance.now();sound.boom(HIT,190);hits=0;B=null;o=v=j=0;id=requestAnimationFrame(frame)}}else if(b.top>innerHeight){cancelAnimationFrame(id);g.clearRect(0,0,1e4,1e4);burst=0;o=v=j=0;sparks=[];arcs=[];set();low()}};
+const fan=()=>{const b=box.getBoundingClientRect();if(!burst){if(b.top<-b.height*.3){burst=2;o=1;set()}else if(b.top<innerHeight*.62){burst=1;t0=prev=performance.now();hits=0;B=null;o=v=j=0;id=requestAnimationFrame(frame)}}else if(b.top>innerHeight){cancelAnimationFrame(id);g.clearRect(0,0,1e4,1e4);burst=0;o=v=j=0;sparks=[];arcs=[];set();low()}};
 const low=()=>{if(!burst)$('best').textContent=kg(35)+' кг'};low();later.push(low);
 set();addEventListener('scroll',fan,{passive:true});addEventListener('resize',fan);fan()}
 const sides=()=>document.querySelectorAll('.side').forEach(x=>{const r=x.lastElementChild,{k}=lens(r,760,1060,4.6);r.firstElementChild.style.transform=place(k,[-3,+x.dataset.ry,0])});sides();addEventListener('resize',sides);
@@ -854,7 +870,7 @@ const make=()=>{const m=wire(.34),n=[0,1,2].map(k=>{let o=0;return k?m.map(([X,Y
  for(let i=0;i<8;i++){const j=12+(i+R()*.9)*13|0,q=m[j],u=m[j+5]||Q[3],a=Math.atan2(u[1]-q[1],u[0]-q[0])+(R()<.5?-1:1)*(.45+R()*.7),l=50+R()*R()*170,p=jag(q,[q[0]+Math.cos(a)*l,q[1]+Math.sin(a)*l],.55,5);twigs.push([p,j/128,3.2]);if(R()<.6){const h=p[10+R()*12|0],b=a+(R()<.5?-1:1)*(.4+R()*.5),k=l*.45;twigs.push([jag(h,[h[0]+Math.cos(b)*k,h[1]+Math.sin(b)*k],.55,4),j/128,2])}}
  bolt={n,twigs,side:[wire(.62),wire(.7)]}};
 const beam=ms=>{const W=duo.clientWidth,H=duo.clientHeight,r=Math.min(2,devicePixelRatio||1),w=Math.round(W*r),h=Math.round(H*1.15*r),z=W/1700*r;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-prev)/1000));prev=now;
- if(ms<880||still.matches){bolt=null;hits=0;arcs=[];sparks=[];e=0;return}if(ms>3200)return;if(!bolt){make();sound.boom(HIT.map(([t,a])=>[t-ms,a]),HIT[0][0]-ms,{size:.75,pan:.2})}g.setTransform(z,0,0,z,0,H*.15*r);
+ if(ms<880||still.matches){bolt=null;hits=0;arcs=[];sparks=[];e=0;return}if(ms>3200)return;if(!bolt)make();g.setTransform(z,0,0,z,0,H*.15*r);
  const ink=inkOn(g,z),[X,Y]=Q[3];let n=0;e=0;HIT.forEach(([t,a,q],i)=>{if(ms>=t)e=Math.max(e*.6,a*Math.exp(-(ms-t)/q)),n=i});
  if(ms<1195){const q=CL((ms-880)/270)**1.3,al=ms<1150?.6+.35*R():.8*(1-(ms-1150)/45);g.beginPath();if(ms<1150){ribbon(g,bolt.n[0],3.2,1.4,q);for(const [p,a,v] of bolt.twigs)if(q>a)ribbon(g,p,v*.6,0,CL((q-a)/.3))}bolt.side.forEach((p,i)=>ribbon(g,p,2,0,q*(i?.55:.8)));ink(18,'#A8F02C','#CBFF66',al);ink(0,'transparent','#F0FFD2',al*.8)}
  if(e>.012){const v=.35+1.1*e,al=Math.min(1,e*2.2),tw=e**1.4;
