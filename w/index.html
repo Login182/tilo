@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,9 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#090A0A">
-<title>Тренировка в TILO</title>
-<meta property="og:title" content="Тренировка в TILO">
-<meta property="og:description" content="Посмотри упражнения и добавь себе">
+<title>Workout in TILO</title>
+<meta property="og:title" content="Workout in TILO">
+<meta property="og:description" content="See the exercises and add it to yours">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://tilofit.app/w/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,8 +23,13 @@
 html { background: #090A0A; -webkit-text-size-adjust: 100%; }
 body { min-height: 100dvh; display: flex; flex-direction: column; font: 500 15px/21px Manrope, system-ui, sans-serif; color: #F6F7F5;
   background: radial-gradient(120% 340px at 50% calc(100% + 60px), rgba(246,247,245,.13), transparent) no-repeat fixed; }
-main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 18px 20px; display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
-.logo { height: 26px; align-self: flex-start; margin-bottom: 20px; }
+main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: calc(11px + env(safe-area-inset-top)) 18px 20px; display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+.logo { display: block; height: 26px; }
+.lang { display: flex; margin-right: -9px; }
+.lang button { min-width: 38px; height: 44px; padding: 0; border: 0; background: none; color: #959A97; font: 700 14px/1 Manrope, system-ui, sans-serif; cursor: pointer; }
+.lang button[aria-pressed=true] { color: #C8FF4D; }
+.lang button:focus-visible { outline: 2px solid #F6F7F5; outline-offset: -4px; border-radius: 10px; }
 .author { display: flex; align-items: center; gap: 12px; }
 .letter { flex: none; width: 44px; height: 44px; border-radius: 22px; background: #F6F7F5; color: #090A0A; display: grid; place-items: center; font-weight: 700; font-size: 19px; }
 .from { font-weight: 700; font-size: 16px; }
@@ -51,19 +56,19 @@ footer p { margin-top: 10px; }
 </head>
 <body>
 <main>
-  <img class="logo" src="logo.svg" alt="TILO" width="115" height="26">
+  <header><img class="logo" src="logo.svg" alt="TILO" width="115" height="26"><div class="lang" id="lang" role="group"></div></header>
   <div id="workout" hidden>
-    <div class="author"><div class="letter" id="letter" aria-hidden="true"></div><div><div class="from" id="from"></div><div class="quiet">Делится тренировкой</div></div></div>
+    <div class="author"><div class="letter" id="letter" aria-hidden="true"></div><div><div class="from" id="from"></div><div class="quiet" id="shares"></div></div></div>
     <h1 id="title"></h1>
     <p class="sub" id="sub"></p>
   </div>
   <div class="empty" id="empty" hidden><h1 id="emptyTitle"></h1><p class="sub" id="emptyText"></p></div>
 </main>
 <footer id="footer" hidden>
-  <a class="open" id="open">Открыть в TILO</a>
-  <p class="quiet" id="hint">Там можно добавить тренировку себе</p>
+  <a class="open" id="open"></a>
+  <p class="quiet" id="hint"></p>
 </footer>
-<noscript><p style="padding: 0 18px 40px; text-align: center">Чтобы увидеть тренировку, включи JavaScript.</p></noscript>
+<noscript><p style="padding: 0 18px 40px; text-align: center">Turn on JavaScript to see the workout.<br>Щоб побачити тренування, увімкни JavaScript.</p></noscript>
 <script src="page.js"></script>
 </body>
 </html>
