@@ -173,7 +173,7 @@ section.tall::before,.end::before{content:"";position:absolute;z-index:-1;left:0
 .wheel figure{position:absolute;left:50%;bottom:34px;margin:0;transform-origin:50% 100%;will-change:transform;visibility:hidden}
 .wheel figure::before{content:"";position:absolute;left:4%;right:4%;bottom:-3.5%;height:9%;background:radial-gradient(closest-side,rgba(0,0,0,.85),transparent)}
 .wheel img{position:absolute;max-width:none;pointer-events:none}.wheel img:first-of-type{filter:grayscale(1) brightness(.4)}
-/* Название прямо на полу. Под ним все группы и сколько в них упражнений: вместе 112. Группа того, кто в центре, горит своим цветом. */
+/* Название прямо на полу. Под ним все группы и сколько в них упражнений: вместе 114. Группа того, кто в центре, горит своим цветом. */
 .ex .big{display:inline-block;font-size:1.42em;line-height:.8;letter-spacing:-.06em;margin-right:.05em;text-align:right}
 .what{position:relative;margin-top:clamp(14px,2vw,26px)}.what b{display:block;min-height:1.1em;font-size:clamp(27px,3vw,46px);line-height:1.1;letter-spacing:-.035em}
 .sum{list-style:none;margin:clamp(18px,2.2vw,34px) auto 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(18px,2.1vw,36px)}.sum button{display:flex;align-items:baseline;gap:.42em;min-height:48px;padding:0;font-size:clamp(17px,1.35vw,21px);font-weight:600;letter-spacing:-.015em;color:#A4AAA4;transition:color .4s}.sum button i{font-style:normal;font-weight:700;font-size:1.5em;letter-spacing:-.04em;color:var(--ink);transition:color .4s}.sum button:hover{color:var(--ink)}.sum .on,.sum .on i,.sum .on:hover{color:var(--b)}
@@ -290,7 +290,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
     <ul class="taps" id="taps"><li><b>Раз</b><span>Открыл упражнение. Вес подобран по&nbsp;прошлой тренировке.</span></li><li><b>Два</b><span>Записал. Таймер отдыха уже идёт.</span></li></ul></div>
 </section>
 
-<section class="ex tall" id="exercises"><div class="room"><img src="img/room-stage.webp" alt="" loading="lazy"></div><canvas class="dust" data-l=".5 .5" aria-hidden="true"></canvas><h2><span class="big" id="big">112</span> упражнений в&nbsp;одном месте</h2><p class="lead">К&nbsp;каждому есть подсказка, как его делать. Своё тоже можно добавить.</p>
+<section class="ex tall" id="exercises"><div class="room"><img src="img/room-stage.webp" alt="" loading="lazy"></div><canvas class="dust" data-l=".5 .5" aria-hidden="true"></canvas><h2><span class="big" id="big">114</span> упражнений в&nbsp;одном месте</h2><p class="lead">К&nbsp;каждому есть подсказка, как его делать. Своё тоже можно добавить.</p>
   <div class="wheel" id="wheel" tabindex="0" role="group" aria-label="Упражнения, листай стрелками"></div>
   <div class="what" id="what"><div><b></b></div><ul class="sum" id="sum" aria-label="Сколько упражнений на каждую группу"></ul></div>
 </section>
@@ -466,7 +466,7 @@ new IntersectionObserver(([x],o)=>{if(x.isIntersecting){load();o.disconnect()}},
 
 // Ряд едет сам и задерживается на каждом упражнении. Можно двигать рукой, стрелками или нажать на соседнее. Последние четыре числа — границы фигуры в картинке: по ним одинаковые промежутки.
 const X=[["squat","Присед","legs",0.083,0.104,0.917,0.894],["pulldown","Тяга верхнего блока","back",0.188,0.019,0.812,0.979],["bench","Жим лёжа","chest",0.085,0.065,0.913,0.935],["lateral","Махи в стороны","shoulders",0.144,0.019,0.856,0.979],["french","Французский жим","arms",0.054,0.213,0.944,0.787],["lunge","Выпады","legs",0.127,0.065,0.871,0.935],["bbcurl","Сгибания со штангой","arms",0.208,0.006,0.792,0.994],["ohp","Жим гантелей сидя","shoulders",0.183,0.065,0.817,0.935],["hipthrust","Ягодичный мост со штангой","legs",0.054,0.206,0.944,0.794],["dips","Отжимания на брусьях","chest",0.19,0.104,0.81,0.894],["crunch","Скручивания","core",0.085,0.285,0.915,0.713],["goblet","Гоблет-присед","legs",0.267,0.104,0.731,0.894],["hammer","Молотки","arms",0.337,0.006,0.662,0.994],["bike","Велотренажёр","cardio",0.183,0.019,0.817,0.979],["dead","Становая тяга","back",0.087,0.123,0.913,0.877],["fly","Разводка гантелей","chest",0.065,0.119,0.935,0.881],["pull","Подтягивания","back",0.177,0.019,0.823,0.979],["stretch","Растяжка","mobility",0.31,0.015,0.69,0.985],["rdl","Румынская тяга","legs",0.14,0.088,0.86,0.91],["rower","Гребной тренажёр","cardio",0.035,0.125,0.963,0.873],["row","Тяга штанги в наклоне","back",0.152,0.075,0.846,0.925]],
- GR={chest:['Грудь','#FF9078'],back:['Спина','#65C9FF'],legs:['Ноги','#65E7BD'],shoulders:['Плечи','#BB9AFF'],arms:['Руки','#FF87BB'],core:['Пресс','#FFC261'],cardio:['Кардио','#5FE0E6'],mobility:['Растяжка','#99ADFF']},SUM={legs:28,arms:22,chest:16,back:15,shoulders:12,core:10,cardio:7,mobility:2};
+ GR={chest:['Грудь','#FF9078'],back:['Спина','#65C9FF'],legs:['Ноги','#65E7BD'],shoulders:['Плечи','#BB9AFF'],arms:['Руки','#FF87BB'],core:['Пресс','#FFC261'],cardio:['Кардио','#5FE0E6'],mobility:['Растяжка','#99ADFF']},SUM={legs:28,arms:22,chest:16,back:16,shoulders:12,core:11,cardio:7,mobility:2};
 {const box=$('wheel'),M=X.length;later.push(()=>{if(X[on])$('what').firstElementChild.children[0].textContent=tr(X[on][1])});box.innerHTML=X.map(([k,n])=>`<figure><img data-src="img/x-${k}.webp" alt=""><img data-src="img/x-${k}.webp" alt="${n}"></figure>`).join('');
 $('sum').innerHTML=Object.entries(SUM).map(([g,n])=>`<li><button data-g="${g}">${GR[g][0]}<i>${n}</i></button></li>`).join('');const tags=[...$('sum').querySelectorAll('button')];
 const items=[...box.children];let pos=0,run=null,rest=0,lean=0,lv=0,was=0,last=0,on=-1,raf,drag=null,vis=false,Z=0,wd=[],all=0;
@@ -498,8 +498,8 @@ addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 box.onkeydown=e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();go(n,run?run.b:Math.round(pos))}};
 // Нажал на группу: ряд едет к ближайшему упражнению этой группы.
 tags.forEach(x=>x.onclick=()=>{let n=1;while(n<M&&X[(on+n)%M][2]!==x.dataset.g)n++;if(n<M)go(n>M/2?n-M:n)});
-// 112 досчитывает, когда раздел показался.
-if(!still.matches)new IntersectionObserver(([x],o)=>{if(!x.isIntersecting)return;o.disconnect();$('big').style.minWidth=$('big').offsetWidth+'px';const t0=performance.now(),f=()=>{const p=CL((performance.now()-t0)/1300);$('big').textContent=Math.round(112*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)};f()},{threshold:.9}).observe($('big'));
+// 114 досчитывает, когда раздел показался.
+if(!still.matches)new IntersectionObserver(([x],o)=>{if(!x.isIntersecting)return;o.disconnect();$('big').style.minWidth=$('big').offsetWidth+'px';const t0=performance.now(),f=()=>{const p=CL((performance.now()-t0)/1300);$('big').textContent=Math.round(114*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)};f()},{threshold:.9}).observe($('big'));
 addEventListener('resize',()=>{size();put()});
 new IntersectionObserver(([x])=>{vis=x.isIntersecting;vis?wake():cancelAnimationFrame(raf)},{rootMargin:'300px'}).observe(box)}
 // Пока видно, что-то показываем; ушло с экрана, останавливаем.
