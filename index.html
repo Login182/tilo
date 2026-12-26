@@ -173,7 +173,7 @@ section.tall::before,.end::before{content:"";position:absolute;z-index:-1;left:0
 .wheel figure{position:absolute;left:50%;bottom:34px;margin:0;transform-origin:50% 100%;will-change:transform;visibility:hidden}
 .wheel figure::before{content:"";position:absolute;left:4%;right:4%;bottom:-3.5%;height:9%;background:radial-gradient(closest-side,rgba(0,0,0,.85),transparent)}
 .wheel img{position:absolute;max-width:none;pointer-events:none}.wheel img:first-of-type{filter:grayscale(1) brightness(.4)}
-/* Название прямо на полу. Под ним все группы и сколько в них упражнений: вместе 114. Группа того, кто в центре, горит своим цветом. */
+/* Название прямо на полу. Под ним все группы и сколько в них упражнений: вместе 122. Группа того, кто в центре, горит своим цветом. */
 .ex .big{display:inline-block;font-size:1.42em;line-height:.8;letter-spacing:-.06em;margin-right:.05em;text-align:right}
 .what{position:relative;margin-top:clamp(14px,2vw,26px)}.what b{display:block;min-height:1.1em;font-size:clamp(27px,3vw,46px);line-height:1.1;letter-spacing:-.035em}
 .sum{list-style:none;margin:clamp(18px,2.2vw,34px) auto 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(18px,2.1vw,36px)}.sum button{display:flex;align-items:baseline;gap:.42em;min-height:48px;padding:0;font-size:clamp(17px,1.35vw,21px);font-weight:600;letter-spacing:-.015em;color:#A4AAA4;transition:color .4s}.sum button i{font-style:normal;font-weight:700;font-size:1.5em;letter-spacing:-.04em;color:var(--ink);transition:color .4s}.sum button:hover{color:var(--ink)}.sum .on,.sum .on i,.sum .on:hover{color:var(--b)}
@@ -290,7 +290,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
     <ul class="taps" id="taps"><li><b>Раз</b><span>Открыл упражнение. Вес подобран по&nbsp;прошлой тренировке.</span></li><li><b>Два</b><span>Записал. Таймер отдыха уже идёт.</span></li></ul></div>
 </section>
 
-<section class="ex tall" id="exercises"><div class="room"><img src="img/room-stage.webp" alt="" loading="lazy"></div><canvas class="dust" data-l=".5 .5" aria-hidden="true"></canvas><h2><span class="big" id="big">114</span> упражнений в&nbsp;одном месте</h2><p class="lead">К&nbsp;каждому есть подсказка, как его делать. Своё тоже можно добавить.</p>
+<section class="ex tall" id="exercises"><div class="room"><img src="img/room-stage.webp" alt="" loading="lazy"></div><canvas class="dust" data-l=".5 .5" aria-hidden="true"></canvas><h2><span class="big" id="big">122</span> упражнения в&nbsp;одном месте</h2><p class="lead">К&nbsp;каждому есть подсказка, как его делать. Своё тоже можно добавить.</p>
   <div class="wheel" id="wheel" tabindex="0" role="group" aria-label="Упражнения, листай стрелками"></div>
   <div class="what" id="what"><div><b></b></div><ul class="sum" id="sum" aria-label="Сколько упражнений на каждую группу"></ul></div>
 </section>
@@ -347,7 +347,7 @@ const WORDS={
 'Подход за два тапа':['Підхід за два тапи','A set in two taps'],'Раз':['Раз','One'],'Два':['Два','Two'],
 'Открыл упражнение. Вес подобран по прошлой тренировке.':['Відкриваєш вправу. Вага підібрана за минулим тренуванням.','Open the exercise. The weight comes from your last workout.'],
 'Записал. Таймер отдыха уже идёт.':['Записуєш. Таймер відпочинку вже йде.','Log it. The rest timer is already running.'],
-'упражнений в одном месте':['вправ в одному місці','exercises in one place'],
+'упражнения в одном месте':['вправи в одному місці','exercises in one place'],
 'К каждому есть подсказка, как его делать. Своё тоже можно добавить.':['До кожної є підказка, як її робити. Свою теж можна додати.','Each one shows how to do it. You can add your own too.'],
 'Упражнения, листай стрелками':['Вправи, гортай стрілками','Exercises, use the arrow keys'],'Сколько упражнений на каждую группу':['Скільки вправ на кожну групу','How many exercises per muscle group'],
 'Каждый':['Кожен','Every'],'рекорд':['рекорд','record'],'на виду':['на видноті','in plain sight'],
@@ -466,7 +466,7 @@ new IntersectionObserver(([x],o)=>{if(x.isIntersecting){load();o.disconnect()}},
 
 // Ряд едет сам и задерживается на каждом упражнении. Можно двигать рукой, стрелками или нажать на соседнее. Последние четыре числа — границы фигуры в картинке: по ним одинаковые промежутки.
 const X=[["squat","Присед","legs",0.092,0.113,0.908,0.885],["tbar","Тяга Т-грифа","back",0.169,0.044,0.831,0.954],["bench","Жим лёжа","chest",0.085,0.065,0.913,0.935],["arnold","Жим Арнольда","shoulders",0.181,0.031,0.817,0.969],["french","Французский жим","arms",0.075,0.065,0.925,0.935],["bulg","Болгарские выпады","legs",0.167,0.05,0.831,0.95],["dbcurl","Сгибания с гантелями","arms",0.265,0.031,0.735,0.969],["shpress","Жим вверх в тренажёре","shoulders",0.181,0.025,0.817,0.973],["trapbar","Тяга с трэп-грифом","legs",0.142,0.085,0.856,0.915],["dips","Отжимания на брусьях","chest",0.183,0.094,0.817,0.904],["bicycle","Велосипед","core",0.092,0.167,0.908,0.833],["gravitron","Подтягивания в гравитроне","back",0.227,0.006,0.773,0.994],["preacher","Сгибания на скамье Скотта","arms",0.16,0.065,0.838,0.935],["airbike","Аэробайк","cardio",0.175,0.006,0.825,0.994],["twist","Повороты корпуса сидя","core",0.104,0.202,0.894,0.796],["incdb","Жим гантелей на наклонной","chest",0.137,0.069,0.862,0.929],["stretch","Растяжка","mobility",0.31,0.04,0.688,0.96],["inccurl","Сгибания с гантелями на наклонной","arms",0.113,0.065,0.887,0.935],["walklunge","Выпады в ходьбе","legs",0.067,0.054,0.933,0.944],["upright","Тяга штанги к подбородку","shoulders",0.077,0.006,0.923,0.994],["chestrow","Тяга гантелей лёжа на наклонной","back",0.154,0.083,0.844,0.917]],
- GR={chest:['Грудь','#FF9078'],back:['Спина','#65C9FF'],legs:['Ноги','#65E7BD'],shoulders:['Плечи','#BB9AFF'],arms:['Руки','#FF87BB'],core:['Пресс','#FFC261'],cardio:['Кардио','#5FE0E6'],mobility:['Растяжка','#99ADFF']},SUM={legs:28,arms:22,chest:16,back:16,shoulders:12,core:11,cardio:7,mobility:2};
+ GR={chest:['Грудь','#FF9078'],back:['Спина','#65C9FF'],legs:['Ноги','#65E7BD'],shoulders:['Плечи','#BB9AFF'],arms:['Руки','#FF87BB'],core:['Пресс','#FFC261'],cardio:['Кардио','#5FE0E6'],mobility:['Растяжка','#99ADFF']},SUM={legs:28,arms:22,chest:16,back:16,shoulders:12,core:11,cardio:7,mobility:10};
 {const box=$('wheel'),M=X.length;later.push(()=>{if(X[on])$('what').firstElementChild.children[0].textContent=tr(X[on][1])});box.innerHTML=X.map(([k,n])=>`<figure><img data-src="img/x-${k}.webp" alt=""><img data-src="img/x-${k}.webp" alt="${n}"></figure>`).join('');
 $('sum').innerHTML=Object.entries(SUM).map(([g,n])=>`<li><button data-g="${g}">${GR[g][0]}<i>${n}</i></button></li>`).join('');const tags=[...$('sum').querySelectorAll('button')];
 const items=[...box.children];let pos=0,run=null,rest=0,lean=0,lv=0,was=0,last=0,on=-1,raf,drag=null,vis=false,Z=0,wd=[],all=0;
@@ -498,8 +498,8 @@ addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 box.onkeydown=e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();go(n,run?run.b:Math.round(pos))}};
 // Нажал на группу: ряд едет к ближайшему упражнению этой группы.
 tags.forEach(x=>x.onclick=()=>{let n=1;while(n<M&&X[(on+n)%M][2]!==x.dataset.g)n++;if(n<M)go(n>M/2?n-M:n)});
-// 114 досчитывает, когда раздел показался.
-if(!still.matches)new IntersectionObserver(([x],o)=>{if(!x.isIntersecting)return;o.disconnect();$('big').style.minWidth=$('big').offsetWidth+'px';const t0=performance.now(),f=()=>{const p=CL((performance.now()-t0)/1300);$('big').textContent=Math.round(114*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)};f()},{threshold:.9}).observe($('big'));
+// 122 досчитывает, когда раздел показался.
+if(!still.matches)new IntersectionObserver(([x],o)=>{if(!x.isIntersecting)return;o.disconnect();$('big').style.minWidth=$('big').offsetWidth+'px';const t0=performance.now(),f=()=>{const p=CL((performance.now()-t0)/1300);$('big').textContent=Math.round(122*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)};f()},{threshold:.9}).observe($('big'));
 addEventListener('resize',()=>{size();put()});
 new IntersectionObserver(([x])=>{vis=x.isIntersecting;vis?wake():cancelAnimationFrame(raf)},{rootMargin:'300px'}).observe(box)}
 // Пока видно, что-то показываем; ушло с экрана, останавливаем.
