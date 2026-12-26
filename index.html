@@ -238,7 +238,7 @@ footer{padding:20px var(--side) 34px;text-align:center;font-size:14px;color:var(
  .try .txt{order:-1}.try .real{justify-self:center;width:clamp(286px,36svh,380px);min-width:0;margin-inline:0}
  .who{justify-content:center}.wheel{--z:min(60vw,46svh);-webkit-mask:none;mask:none}
  .trio{height:auto;min-height:0;aspect-ratio:1/1.12;margin-inline:calc(6px - var(--side))}.trio .real{height:100%}.trio .side{height:84%;transform:translate(calc(-50% + var(--d)*var(--o,1)*31vw),-50%)}
- .fig{gap:26px}.man{height:min(66svh,600px)}.grp{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px;font-size:24px}.grp li.on{transform:none}.duo{width:138vw;margin-left:calc(-19vw - var(--side))}
+ .fig{gap:26px}.man{height:min(66svh,600px)}.grp{justify-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px;font-size:24px}.grp li.on{transform:none}.duo{width:138vw;margin-left:calc(-19vw - var(--side))}
  .end{--h:min(78vw,66svh)}.get .tile{width:132px}
  .share>div:nth-child(2){padding:0}.room.low{height:120vw}.room.low img{object-position:100% 100%}.ex .room{height:188vw}.get{flex-direction:column;text-align:center;gap:20px}.get .by{display:grid;justify-items:center}.get p{font-size:17px;margin:8px 0 0}.get b{font-size:26px}
 
@@ -311,6 +311,14 @@ footer{padding:20px var(--side) 34px;text-align:center;font-size:14px;color:var(
 <script>
 {
 const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion:reduce)');
+// Плавность важнее мелочей: сайт сам смотрит, успевает ли устройство рисовать. Две секунды подряд медленнее 42 кадров — убираем по ступеньке: 1 — половина пыли, 2 — мелкие искры и дуги, холсты молний мельче, 3 — чёткость значков.
+// Молнии, поворот телефона и парящие карточки остаются. Ровные 30 кадров — это экономия энергии, а не слабый телефон: дальше первой ступеньки не идём. Посмотреть вручную: ?lite=0…3.
+const MOST=3,own=new URLSearchParams(location.search).get('lite');let lite=/^[0-3]$/.test(own)?+own:0;
+const dp=()=>Math.min([2,2,1.5,1.25][lite],devicePixelRatio||1);
+if(!still.matches&&!/^[0-3]$/.test(own)&&(own==='auto'||!navigator.webdriver)){let last=0,sum=0,list=[],bad=0,hold=0;
+ const drop=()=>{sum=0;list=[];bad=0},look=t=>{const d=t-last;last=t;if(d>250||document.hidden||t<hold)drop();else if(d>0){sum+=d;list.push(d);if(sum>1000){const mean=sum/list.length;list.sort((a,b)=>a-b);const even=list[list.length*.1|0]>30&&list[list.length*.9|0]<37;sum=0;list=[];bad=mean>24&&!(even&&lite)?bad+1:0;if(bad>1){lite++;hold=t+1500;drop();dispatchEvent(new Event('lite'))}}}if(lite<MOST)requestAnimationFrame(look)};
+ // Пока страница грузится, рывки не считаем.
+ const go=()=>{hold=performance.now()+2500;last=hold;requestAnimationFrame(look)};document.readyState==='complete'?go():addEventListener('load',go,{once:true})}
 // Языки. Русский текст живёт в разметке и здесь служит ключом, рядом украинский и английский. Чего нет в словаре, покажет node make/words.cjs.
 const WORDS={
 'TILO, трекер тренировок':['TILO, трекер тренувань','TILO, workout tracker'],
@@ -440,7 +448,7 @@ function frame(now){
   // Поднятое парит: у каждой карточки свой ход и свой наклон, тень отзывается на высоту.
   let c=0;for(const e of d.children){if(!e.dataset.z)continue;c++;const {z,s:big=1,n,x:dx=0,y:dy=0,late}=e.dataset,hold=e.classList.contains('box')?0:1,l=late?L*back(d.age||0):L,air=calm*(n?0:CL(l)),f=c*2.1+i,q=z*l+air*(8+7*wave(s,4.6+c*.5,f)),x=+dx-Math.tan(a[1]*Math.PI/180)*z*hold,yy=+dy-Math.tan(a[0]*Math.PI/180)*z,k=1+(big-1)*l;
    e.style.transform=`translate3d(${x*l+air*1.6*wave(s,7.4,f+1)}px,${yy*l+air*6.5*wave(s,5.2+c*.4,f+2)}px,${q}px) rotateZ(${air*.7*wave(s,8.6,f)}deg) rotateY(${air*2.6*wave(s,6.8,f+.7)}deg) rotateX(${air*(hold?1.4:3)*wave(s,5.8,f+1.9)}deg) scale(${k})`;
-   const o=late==='1'&&i===1?CL((d.age||0)*4)*CL(lift*3):1;e.style.opacity=o;e.style.setProperty('--l',n?0:CL(l));if(e.bed)e.bed.style.opacity=1-CL(l);if(e.sh){e.sh.style.transform=`translate(${q*.12}px,${q*.5}px) scale(${1+(big-1)*l*.9})`;e.sh.style.opacity=n?0:o*CL(l)*(.62-air*.012*(q-z*l))}}
+   const o=late==='1'&&i===1?CL((d.age||0)*12)*CL(lift*3):1;e.style.opacity=o;e.style.setProperty('--l',n?0:CL(l));if(e.bed)e.bed.style.opacity=1-CL(l);if(e.sh){e.sh.style.transform=`translate(${q*.12}px,${q*.5}px) scale(${1+(big-1)*l*.9})`;e.sh.style.opacity=n?0:o*CL(l)*(.62-air*.012*(q-z*l))}}
  });
  dots.forEach((x,i)=>{const a=i?i*(HOLD+TURN)-TURN/2:0,z=i<3?(i+1)*(HOLD+TURN)-TURN/2:all;x.firstChild.style.setProperty('--q',(i<at?100:i>at?0:100*CL((T-a)/(z-a)))+'%')});
  if(at!==step){step=at;dots.forEach((x,i)=>i===at?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));steps.forEach((x,i)=>{x.classList.toggle('on',i===at);x.classList.toggle('gone',i<at)})}
@@ -552,7 +560,7 @@ const FIT=[[1,1,3,45.5,-.0,-.03],[0,0,3,47.6,-.0,.0],[0,0,0,46,.07,.0],[4,4,10,4
 let id=0,last=0,T=0,mx=0,my=0,sx=0,sy=0,fine=1,slow=0;const touch=matchMedia('(hover:none)').matches;
 const all=G.map(e=>{const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');e.append(c);return{e,c,x:c.getContext('2d'),k:+e.dataset.k,li:e.closest('li'),near:false,off:-1e4,px:0,py:0,ax:0,ay:0,y:RY,vy:0,rx:RX,vx:0,turn:0,F:0}});
 const up=o=>o.near&&(!o.li||o.li.classList.contains('on')||performance.now()-o.off<450);
-const draw=o=>{const w=Math.round(o.c.clientWidth*Math.max(1.5,Math.min(2,devicePixelRatio||1)));if(!w)return;if(o.c.width!==w)o.c.width=o.c.height=w;if(src.width!==w)src.width=src.height=w;
+const draw=o=>{const w=Math.round(o.c.clientWidth*(lite>2?1.25:Math.max(1.5,Math.min(2,devicePixelRatio||1))));if(!w)return;if(o.c.width!==w)o.c.width=o.c.height=w;if(src.width!==w)src.width=src.height=w;
  const f=still.matches?0:1,z=o.k*1.7,[a,b,c,s,dx,dy]=FIT[o.k];g.viewport(0,0,w,w);g.uniformMatrix3fv(u.M,false,ROT(o.rx+Math.sin(T*.83+z)*.03*f,o.y+Math.sin(T*.57+z)*.05*f,RZ));
  g.uniform2f(u.R,w,w);g.uniform3f(u.P,dx+o.ax*.09,dy+Math.sin(T*1.05+z)*.025*f-o.ay*.08,0);g.uniform4f(u.C,a,b,c,s);g.uniform3f(u.L,(touch?sx:o.ax)*1.7-.1,-(touch?sy:o.ay)*1.5+.35,1.15);g.uniform1f(u.F,o.F);g.uniform1i(u.A4,fine);g.uniform1i(u.K,o.k);
  g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLES,0,3);o.x.clearRect(0,0,w,w);o.x.drawImage(src,0,0);o.e.classList.add('live')};
@@ -605,7 +613,7 @@ const raw=Uint8Array.from(atob($('mark').textContent.trim()),x=>x.charCodeAt(0))
 for(const [k,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);
 // Покой: левый край ближе к нам. Углы в радианах, всё едет на пружинах.
 const touch=matchMedia('(hover:none)').matches,RY=.38,RX=-.10,RZ=-.07,TAU=Math.PI*2;let id=0,last=0,T=0,q=1,fine=1,slow=0,y=RY,x=RX,vy=0,vx=0,turn=0,h=0,vh=0,F=0,mx=0,my=0,sx=0,sy=0,grab=null,shown=false;
-const draw=()=>{const s=Math.max(1.5,Math.min(2,devicePixelRatio||1))*q,w=Math.round(c.clientWidth*s);if(c.width!==w||c.height!==w){c.width=c.height=w}g.viewport(0,0,w,w);
+const draw=()=>{const s=(lite>2?1.25:Math.max(1.5,Math.min(2,devicePixelRatio||1)))*q,w=Math.round(c.clientWidth*s);if(c.width!==w||c.height!==w){c.width=c.height=w}g.viewport(0,0,w,w);
  const fl=still.matches?0:1,X=x+Math.sin(T*.83)*.035*fl,Y=y+Math.sin(T*.57+1)*.06*fl,Z=RZ+Math.sin(T*.7+2)*.02*fl;
  g.uniformMatrix3fv(u.M,false,ROT(X,Y,Z));
  g.uniform2f(u.R,w,w);g.uniform3f(u.P,sx*.08,(Math.sin(T*1.05)*.035-.01)*fl+h-sy*.06,0);g.uniform3f(u.L,sx*1.5-.1,-sy*1.3+.35,1.15);g.uniform1f(u.F,F);g.uniform1i(u.A,fine);
@@ -634,15 +642,15 @@ if(!still.matches)for(const [c,see,N,B] of [[$('dust'),$('top'),innerWidth<861?1
  const [soft,lime]=['255,255,255','200,255,77'].map(v=>{const s=document.createElement('canvas');s.width=s.height=64;const b=s.getContext('2d'),a=b.createRadialGradient(32,32,0,32,32,32);a.addColorStop(0,`rgba(${v},.9)`);a.addColorStop(.35,`rgba(${v},.5)`);a.addColorStop(1,`rgba(${v},0)`);b.fillStyle=a;b.fillRect(0,0,64,64);return s});c.charge={at:-1e9,way:[]};let seenAt=-1e9
  // z — близость. Скорости в долях высоты экрана в секунду.
  const g=Array.from({length:N+B},(_,i)=>{const n=i>=N,z=n?1:r()**3;return{n,x:r(),y:r(),z,s:n?5+r()*9:.5+z*.9,a:n?.05+r()*.1:.3+r()**2*.7,p:r()*6.28,o:r()*6.28,v:.007+z*.016+r()*.006,f:.16+r()*.26}});
- const fit=()=>{d=Math.min(2,devicePixelRatio||1);w=c.width=c.clientWidth*d;h=c.height=c.clientHeight*d};fit();new ResizeObserver(fit).observe(c);
+ const fit=()=>{d=lite?Math.min(1.5,dp()):dp();w=c.width=c.clientWidth*d;h=c.height=c.clientHeight*d};fit();new ResizeObserver(fit).observe(c);addEventListener('lite',fit);g.forEach((q,i)=>{q.k=1;q.rare=i%2+(i%4===2)*2});
  const step=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;x.clearRect(0,0,w,h);x.fillStyle='#fff';const zap=c.charge,since=performance.now()-zap.at;
   if(since>=0&&zap.at!==seenAt){seenAt=zap.at;for(const q of g){let b=9,vx=0,vy=0;for(const [X,Y] of zap.way){const dx=(q.x-X)*w/h,dy=q.y-Y,l=Math.hypot(dx,dy);if(l<b)b=l,vx=dx/(l||1),vy=dy/(l||1)}q.wait=b*420;q.hot=Math.exp(-((b/.25)**2))+.32*Math.exp(-((b/.5)**2));q.kx=vx*q.hot*.05*h/w;q.ky=vy*q.hot*.05}}
   const gust=1+.75*Math.sin(T*.5)+.35*Math.sin(T*1.13+1);
-  for(const q of g){const near=.6+q.z*1.9,age=since-(q.wait||0),m=q.hot&&age>=0&&age<1700?Math.min(1,q.hot*CL(age/60)*(1-SM(CL((age-160)/1500)))):0;if(m){const f=Math.exp(-age/260)*dt;q.x+=q.kx*f*4;q.y+=q.ky*f*4}
+  for(const q of g){if(q.rare&&lite>(q.rare===2?1:0)&&(q.k-=dt*.8)<=0)continue;const near=.6+q.z*1.9,age=since-(q.wait||0),m=q.hot&&age>=0&&age<1700?Math.min(1,q.hot*CL(age/60)*(1-SM(CL((age-160)/1500)))):0;if(m){const f=Math.exp(-age/260)*dt;q.x+=q.kx*f*4;q.y+=q.ky*f*4}
    q.x+=(.0085*gust+Math.sin(T*q.f+q.o)*.007+Math.sin(T*.21+q.y*6)*.008)*near*dt;q.y+=(-q.v*.55*gust+Math.cos(T*q.f*.8+q.p)*.009+Math.sin(T*.17+q.x*7)*.011)*near*dt;
    if(q.y>1.04)q.y=-.03;if(q.y<-.04)q.y=1.03;if(q.x>1.04)q.x=-.03;if(q.x<-.04)q.x=1.03;
    // Свет стоит за телефоном: в нём пылинки видны, по краям гаснут. Каждая вспыхивает и пропадает.
-   const lx=(q.x-LX)/.36,ly=(q.y-LY)/.48;x.globalAlpha=Math.min(1,q.a*(.24+1.15*Math.exp(-lx*lx-ly*ly))*(.55+.45*Math.sin(T*q.f*3.4+q.o)));const R=q.s*d*(1+.5*m);if(m)x.globalAlpha=Math.min(1,x.globalAlpha*(1+1.8*m)+.45*m*(q.n?.25:1));if(q.n)x.drawImage(m>.3?lime:soft,q.x*w-R,q.y*h-R,R*2,R*2);else{x.fillStyle=m?`rgb(${255-55*Math.min(1,m*1.5)|0},255,${255-178*Math.min(1,m*1.5)|0})`:'#fff';x.beginPath();x.arc(q.x*w,q.y*h,R,0,6.3);x.fill()}}
+   const lx=(q.x-LX)/.36,ly=(q.y-LY)/.48;x.globalAlpha=Math.min(1,q.k*q.a*(.24+1.15*Math.exp(-lx*lx-ly*ly))*(.55+.45*Math.sin(T*q.f*3.4+q.o)));const R=q.s*d*(1+.5*m);if(m)x.globalAlpha=Math.min(1,x.globalAlpha*(1+1.8*m)+.45*m*(q.n?.25:1));if(q.n)x.drawImage(m>.3?lime:soft,q.x*w-R,q.y*h-R,R*2,R*2);else{x.fillStyle=m?`rgb(${255-55*Math.min(1,m*1.5)|0},255,${255-178*Math.min(1,m*1.5)|0})`:'#fff';x.beginPath();x.arc(q.x*w,q.y*h,R,0,6.3);x.fill()}}
   id=requestAnimationFrame(step)};
  seen(see,()=>{cancelAnimationFrame(id);last=performance.now();id=requestAnimationFrame(step)},()=>cancelAnimationFrame(id),.02)}
 
@@ -685,7 +693,7 @@ const ribbon=(x,p,w0,w1,cut)=>{const n=Math.max(2,Math.ceil(p.length*cut)),A=[],
 // Краски молний в других секциях: лента со свечением, вспышка в точке, искры, заряд пыли. z — сколько точек холста в точке рисунка.
 const inkOn=(g,z)=>(blur,col,fill,al)=>{g.globalAlpha=CL(al);g.shadowBlur=blur*z;g.shadowColor=col;g.fillStyle=fill;g.fill('nonzero')};
 const ball=(g,x,y,S,al)=>{const c=g.createRadialGradient(x,y,0,x,y,S);c.addColorStop(0,'rgba(250,255,235,.95)');c.addColorStop(.16,'rgba(214,255,120,.6)');c.addColorStop(.45,'rgba(200,255,77,.16)');c.addColorStop(1,'rgba(200,255,77,0)');g.shadowBlur=0;g.globalAlpha=CL(al);g.fillStyle=c;g.fillRect(x-S,y-S,2*S,2*S)};
-const spray=(L,x,y,n,a0,a1,m=1)=>{for(let i=0;i<n;i++){const a=a0+Math.random()*(a1-a0),v=(220+Math.random()**2*800)*m;L.push({x,y,u:Math.cos(a)*v,v:Math.sin(a)*v,t:0,l:.3+Math.random()*.55,w:(2+Math.random()*2.4)*m})}};
+const spray=(L,x,y,n,a0,a1,m=1)=>{if(lite>1)n=n*.3|0;for(let i=0;i<n;i++){const a=a0+Math.random()*(a1-a0),v=(220+Math.random()**2*800)*m;L.push({x,y,u:Math.cos(a)*v,v:Math.sin(a)*v,t:0,l:.3+Math.random()*.55,w:(2+Math.random()*2.4)*m})}};
 const fall=(g,z,L,dt)=>{for(let i=L.length;i--;)if((L[i].t+=dt)>=L[i].l)L.splice(i,1);g.shadowBlur=6*z;g.shadowColor='#B4F53C';g.lineCap='round';for(const s of L){s.v+=1100*dt;s.u*=1-1.6*dt;s.x+=s.u*dt;s.y+=s.v*dt;const f=1-s.t/s.l;g.globalAlpha=Math.min(1,f*1.6);g.strokeStyle=f>.55?'#FAFFE8':'#CDFF5E';g.lineWidth=s.w*(.4+.6*f);g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.x-s.u*.024,s.y-s.v*.024);g.stroke()}g.shadowBlur=0;g.globalAlpha=1};
 const wake=(sec,cv,z,y0,pts)=>{const e=sec.querySelector('.dust');if(!e?.charge)return;const c=cv.getBoundingClientRect(),d=e.getBoundingClientRect();e.charge={at:performance.now(),way:pts.map(([x,y])=>[(c.left+x*z-d.left)/d.width,(c.top+y0+y*z-d.top)/d.height])}};
 // Первый экран при загрузке: лента на телефоне чуть прокручивается вниз и обратно, и как только она встала, в глаза атлета бьют молнии. Глаза остаются гореть.
@@ -699,7 +707,7 @@ const [m0,m1,m2,m3,m4,m5,m6,m7]=(()=>{const [a,b,e,f]=QUAD,dx1=b[0]-e[0],dx2=f[0
 const lay=()=>{face.style.transform=`matrix3d(${[k*(m0-ox*m6),k*m3,0,m6,k*(m1-ox*m7),k*m4,0,m7,0,0,1,0,k*(m2-ox),k*m5,0,1]})`};
 // Куда на кадре уезжает глаз, когда лента прокручена на S точек.
 const at=(u,v)=>{const w=m6*u+m7*v+1;return[(m0*u+m1*v+m2)/w,(m3*u+m4*v+m5)/w]},on=EYE.map(([X,Y])=>{const a=m0-m6*X,b=m1-m7*X,e=X-m2,f=m3-m6*Y,g=m4-m7*Y,h=Y-m5,D=a*g-b*f;return[(e*g-b*h)/D,(a*h-e*f)/D]});let S=0,E=EYE;
-const fit=()=>{d=Math.min(2,devicePixelRatio||1);const small=matchMedia('(max-width:860px)').matches;c.width=box.clientWidth*d;c.height=box.clientHeight*d;low.width=c.width>>2;low.height=c.height>>2;k=box.clientHeight/1530;ox=small?1180:0;box.style.setProperty('--k',k);box.style.setProperty('--ox',ox+'px');x.setTransform(k*d,0,0,k*d,-ox*k*d,0);y.setTransform(k*d/4,0,0,k*d/4,-ox*k*d/4,0);lay()};
+const fit=()=>{d=dp();const small=matchMedia('(max-width:860px)').matches;c.width=box.clientWidth*d;c.height=box.clientHeight*d;low.width=c.width>>2;low.height=c.height>>2;k=box.clientHeight/1530;ox=small?1180:0;box.style.setProperty('--k',k);box.style.setProperty('--ox',ox+'px');x.setTransform(k*d,0,0,k*d,-ox*k*d,0);y.setTransform(k*d/4,0,0,k*d/4,-ox*k*d/4,0);lay()};
 const bolt=(from,eye)=>{const main=jag(from,eye,.44,7),twigs=[],back=Math.atan2(from[1]-eye[1],from[0]-eye[0]),D=Math.hypot(from[0]-eye[0],from[1]-eye[1]);
  const twig=(q,dir,len,w,at,deep)=>{const p=jag(q,[q[0]+Math.cos(dir)*len,q[1]+Math.sin(dir)*len],.55);twigs.push({p,w0:w,w1:0,at});if(deep)for(let i=0;i<2+(R()<.4);i++){const n=8+R()*42|0;twig(p[n],dir+(R()<.5?-1:1)*(.3+R()*.55),len*(.28+R()*.36),w*.55,at,deep-1)}};
  for(let i=0;i<9;i++){const n=10+(i+R()*.9)*11|0,f=n/128;twig(main[n],back+(R()<.5?1:-1)*(.25+R()*.6),D*(.08+R()*R()*.34)*(1.15-f*.6),1.1+3.2*f,f,i%3?1:2)}return{main,twigs}};
@@ -710,7 +718,7 @@ const eyes=(pw,ms,e)=>{if(pw<=0)return;const f=still.matches?1:.86+.1*Math.sin(m
   const g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(200,255,77,.75)');g.addColorStop(.3,'rgba(170,235,40,.3)');g.addColorStop(1,'rgba(160,230,30,0)');x.fillStyle=g;x.fillRect(-r,-r,2*r,2*r);
   x.rotate(-m*.2);x.scale(1+.35*e,1+.5*e);x.beginPath();x.moveTo(-m*8,2.4);x.quadraticCurveTo(m*1,-4.6,m*(17+9*pw*f),-4.4);x.quadraticCurveTo(m*4,3.6,-m*8,2.4);glow(12,'#C8FF4D','#E9FFAE',pw*f);glow(0,'transparent','#FCFFF2',pw*f*.8);x.restore()})};
 const FROM=[[[1190,140],[1170,430],[1330,50],[1230,640]],[[2660,200],[2550,80],[2640,480],[2560,660]]];
-const burst=n=>{for(let i=0;i<n;i++){const j=R()<.5?0:1,a=(j?0:Math.PI)+(R()-.5)*2.3,v=260+R()*R()*900;sparks.push({x:EYE[j][0],y:EYE[j][1],u:Math.cos(a)*v,v:Math.sin(a)*v-120,t:0,l:.3+R()*.55,w:1.4+R()*2})}};
+const burst=n=>{if(lite>1)n=n*.3|0;for(let i=0;i<n;i++){const j=R()<.5?0:1,a=(j?0:Math.PI)+(R()-.5)*2.3,v=260+R()*R()*900;sparks.push({x:EYE[j][0],y:EYE[j][1],u:Math.cos(a)*v,v:Math.sin(a)*v-120,t:0,l:.3+R()*.55,w:1.4+R()*2})}};
 const strike=()=>{t0=performance.now();sound.boom(HIT,170,{pan:.25});spent=0;arcs=[];B=[0,1].map(s=>{const l=[...FROM[s]].sort(()=>R()-.5),b=bolt(l[0],EYE[s]);
  // Повторные разряды идут по тому же пути, только чуть дрожат. Неудачные разряды до глаз не доходят.
  b.again=[0,1,2].map(n=>{let o=0;return n?b.main.map(([X,Y],i)=>{o=o*.8+(R()-.5)*9;const q=Math.min(1,(128-i)/24,i/6);return[X+o*q,Y+o*q*.8]}):b.main});b.miss=l.slice(1,3).map(f=>({p:jag(f,EYE[s],.62,7),far:.3+R()*.35}));return b});$('dust').charge={at:t0+170,way:B.flatMap(b=>b.main.filter((_,i)=>i>12&&i%6===0).map(([X,Y])=>[(X-ox)*k/box.clientWidth,Y*k/box.clientHeight]))}};
@@ -725,8 +733,8 @@ const paint=(ms,now)=>{x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.wi
  // Дальний конец растворяется в темноте.
  if(B&&ms>=0&&ms<1500){x.globalCompositeOperation='destination-out';x.globalAlpha=1;x.shadowBlur=0;for(const b of B){const [X,Y]=b.main[0],g=x.createRadialGradient(X,Y,20,X,Y,330);g.addColorStop(0,'#000');g.addColorStop(.45,'rgba(0,0,0,.62)');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(X-330,Y-330,660,660)}x.globalCompositeOperation='source-over'}
  // Короткие дуги: после удара бегают вокруг глаз, потом изредка проскакивают сами.
- const run=lit&&B?ms<1400?1-CL((ms-300)/1100):0:0,calm=!run&&lit&&!still.matches&&now>idle;if(calm)idle=now+1400+R()*2600;
- if((run>0&&ms>230||calm)&&now>arcT){arcT=now+(calm?90:48);const m=calm?1+(R()<.4):2+R()*4*run|0;arcs=Array.from({length:m},()=>{const j=R()<.5?0:1,a=(j?-.25:Math.PI+.25)+(R()-.5)*2.4,l=(calm?34:60)+R()*(calm?46:170*run);return jag(E[j],[E[j][0]+Math.cos(a)*l,E[j][1]+Math.sin(a)*l],.8,5)})}
+ const run=lit&&B?ms<1400?1-CL((ms-300)/1100):0:0,calm=lite<2&&!run&&lit&&!still.matches&&now>idle;if(calm)idle=now+1400+R()*2600;
+ if((run>0&&ms>230&&lite<2||calm)&&now>arcT){arcT=now+(calm?90:48);const m=calm?1+(R()<.4):2+R()*4*run|0;arcs=Array.from({length:m},()=>{const j=R()<.5?0:1,a=(j?-.25:Math.PI+.25)+(R()-.5)*2.4,l=(calm?34:60)+R()*(calm?46:170*run);return jag(E[j],[E[j][0]+Math.cos(a)*l,E[j][1]+Math.sin(a)*l],.8,5)})}
  else if(now>arcT)arcs=[];
  if(arcs.length){x.beginPath();for(const p of arcs)ribbon(x,p,run?3.2:2.2,0,1);glow(14,'#A8F02C','#D8FF7E',.85);glow(0,'transparent','#FBFFF0',.8)}
  if(sparks.length){sparks=sparks.filter(s=>(s.t+=dt)<s.l);for(const s of sparks){s.v+=1100*dt;s.u*=1-1.6*dt;s.x+=s.u*dt;s.y+=s.v*dt;const f=1-s.t/s.l;x.globalAlpha=Math.min(1,f*1.6);x.shadowBlur=6*k*d;x.shadowColor='#B4F53C';x.strokeStyle=f>.55?'#FAFFE8':'#CDFF5E';x.lineWidth=s.w*(.4+.6*f);x.lineCap='round';x.beginPath();x.moveTo(s.x,s.y);x.lineTo(s.x-s.u*.022,s.y-s.v*.022);x.stroke()}x.shadowBlur=0}
@@ -747,7 +755,7 @@ const loop=()=>{const now=performance.now(),q=now-intro;
  if(intro>=0){if(q>=-140&&q<DOWN+STAY+UP)scroll(q);else if(q>=0)intro=-2,move(0);if(!struck&&q>DOWN+STAY+UP-190){struck=true;hit()}}
  else if(struck){if(now-t0>9000){move0();hit()}else sway(now-t0)}
  paint(struck?performance.now()-t0:-1,now);id=requestAnimationFrame(loop)},move0=()=>{if(S)move(0)};
-fit();addEventListener('resize',()=>{fit();if(still.matches)paint(5000,0)});
+fit();addEventListener('lite',fit);addEventListener('resize',()=>{fit();if(still.matches)paint(5000,0)});
 if(still.matches)paint(5000,0);else{
  // Ждём снимок и слои экрана. Не успели за 4 секунды или страницу уже листают — сразу молнии.
  const pic=box.querySelector('img'),go=ok=>{if(document.hidden)return void document.addEventListener('visibilitychange',()=>go(ok),{once:true});if(ok)ready=true;if(intro!==-1)return;if(ok&&scrollY<innerHeight*.35)intro=Math.max(performance.now()+260,1250);else{intro=-2;struck=true;hit()}};
@@ -790,7 +798,7 @@ function strike(slot,onHit){
  const cv=$('bolt'),g=cv.getContext('2d'),R=Math.random,HIT=[[170,1,85],[320,.75,70],[460,1,180]],t0=performance.now(),sparks=[];let id=0,hits=0,prev=t0,B=null,arcs=[],arcT=0;
  sound.boom(HIT,170,{size:.45});fly();fly=()=>{cancelAnimationFrame(id);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);fly=()=>{}};
  const frame=()=>{const now=performance.now(),ms=now-t0,dt=Math.min(.033,Math.max(0,(now-prev)/1000));prev=now;if(ms>1700)return fly();
-  const c=cv.getBoundingClientRect(),b=slot.getBoundingClientRect(),p=cv.parentNode.getBoundingClientRect(),r=Math.min(2,devicePixelRatio||1),w=Math.round(c.width*r),h=Math.round(c.height*r),z=Math.max(.7,Math.min(1.5,p.width/250)),to=[b.left+b.width/2-c.left,b.top+b.height/2-c.top];if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const c=cv.getBoundingClientRect(),b=slot.getBoundingClientRect(),p=cv.parentNode.getBoundingClientRect(),r=dp(),w=Math.round(c.width*r),h=Math.round(c.height*r),z=Math.max(.7,Math.min(1.5,p.width/250)),to=[b.left+b.width/2-c.left,b.top+b.height/2-c.top];if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   if(!B)B=[-1,1].map(s=>{const from=[p.left-c.left+p.width/2+s*p.width*(.76+R()*.12),to[1]-p.height*(.1+R()*.24)],m=jag(from,to,.4,7),L=Math.hypot(to[0]-from[0],to[1]-from[1]),twigs=[];
    for(let i=0;i<8;i++){const k=8+(i+R()*.9)*13|0,q=m[k],a=Math.atan2(to[1]-from[1],to[0]-from[0])+(R()<.5?-1:1)*(.4+R()*.7),l=L*(.08+R()*R()*.3),t=jag(q,[q[0]+Math.cos(a)*l,q[1]+Math.sin(a)*l],.55,5);twigs.push([t,k/128,1+1.8*k/128]);if(R()<.6){const h=t[10+R()*14|0],b=a+(R()<.5?-1:1)*(.4+R()*.5);twigs.push([jag(h,[h[0]+Math.cos(b)*l*.45,h[1]+Math.sin(b)*l*.45],.55,4),k/128,1.2])}}
    return{from,L,twigs,n:[0,1,2].map(k=>{let o=0;return k?m.map(([X,Y],i)=>{o=o*.8+(R()-.5)*5*z;const q=Math.min(1,(128-i)/20,i/8);return[X+o*q,Y+o*q]}):m})}});
@@ -800,7 +808,7 @@ function strike(slot,onHit){
   if(e>.012){const u=(.35+1.15*e)*z,al=Math.min(1,e*2.2),tw=e**1.4;if(tw>.03){g.beginPath();for(const b of B)for(const [p,,k] of b.twigs)ribbon(g,p,k*z*(n?.75:1.15),0,n?.75:1);ink(16,'#A8F02C','#D3FF77',tw);ink(0,'transparent','#F6FFE2',tw*.85)}
    g.beginPath();for(const b of B)ribbon(g,b.n[n],.4,3.7*u,1);ink(60,'#A9E62C','#BDF547',al*.45);ink(26,'#B6F23C','#D0FF66',al);ink(8,'#E2FF9C','#FBFFF0',al);ink(0,'transparent','#FFF',al*Math.min(1,e*1.5));ball(g,...to,(44+34*e)*z,al*.85)}
   // Короткие дуги бегают вокруг записанного подхода.
-  const run=ms>200?1-CL((ms-450)/750):0;if(now>arcT){arcT=now+50;arcs=run>0?Array.from({length:1+R()*3*run|0},()=>{const s=R()<.5?-1:1,x=to[0]+s*b.width*(.3+R()*.2),y=to[1]+(R()-.5)*b.height,a=(s<0?Math.PI:0)+(R()-.5)*2,l=(14+R()*38*run)*z;return jag([x,y],[x+Math.cos(a)*l,y+Math.sin(a)*l],.8,5)}):[]}
+  const run=ms>200?1-CL((ms-450)/750):0;if(now>arcT){arcT=now+50;arcs=run>0&&lite<2?Array.from({length:1+R()*3*run|0},()=>{const s=R()<.5?-1:1,x=to[0]+s*b.width*(.3+R()*.2),y=to[1]+(R()-.5)*b.height,a=(s<0?Math.PI:0)+(R()-.5)*2,l=(14+R()*38*run)*z;return jag([x,y],[x+Math.cos(a)*l,y+Math.sin(a)*l],.8,5)}):[]}
   if(arcs.length){g.beginPath();for(const p of arcs)ribbon(g,p,2.2*z,0,1);ink(12,'#A8F02C','#D8FF7E',.85);ink(0,'transparent','#FBFFF0',.8)}
   fall(g,r,sparks,dt);
   g.globalCompositeOperation='destination-out';g.globalAlpha=1;for(const {from:[X,Y],L} of B){const q=Math.min(120*z,L*.45),c=g.createRadialGradient(X,Y,6,X,Y,q);c.addColorStop(0,'#000');c.addColorStop(.45,'rgba(0,0,0,.62)');c.addColorStop(1,'transparent');g.fillStyle=c;g.fillRect(X-q,Y-q,2*q,2*q)}g.globalCompositeOperation='source-over';
@@ -839,7 +847,7 @@ const make=(P,z)=>{B=[-1,1].map(s=>{const to=[P.x+P.w*(.5+.36*s),P.y+P.h*.012],D
  for(let i=0;i<9;i++){const k=8+(i+R()*.9)*12|0,q=m[k],a=Math.atan2(to[1]-from[1],to[0]-from[0])+(R()<.5?-1:1)*(.4+R()*.7),l=L*(.08+R()*R()*.32),p=jag(q,[q[0]+Math.cos(a)*l,q[1]+Math.sin(a)*l],.55,5);twigs.push([p,k/128,1+2*k/128]);if(R()<.6){const h=p[10+R()*14|0],b=a+(R()<.5?-1:1)*(.4+R()*.5);twigs.push([jag(h,[h[0]+Math.cos(b)*l*.45,h[1]+Math.sin(b)*l*.45],.55,4),k/128,1.3])}}
  return{s,to,from,run,twigs,n:[0,1,2].map(k=>{let o=0;return k?m.map(([X,Y],i)=>{o=o*.8+(R()-.5)*5*z;const q=Math.min(1,(128-i)/20,i/8);return[X+o*q,Y+o*q]}):m})}})};
 const frame=()=>{const now=performance.now(),ms=now-t0,dt=Math.min(.033,Math.max(0,(now-prev)/1000));prev=now;
- const c=cv.getBoundingClientRect(),b=real.getBoundingClientRect(),r=Math.min(2,devicePixelRatio||1,2400/c.width),w=Math.round(c.width*r),h=Math.round(c.height*r),P={x:b.left-c.left,y:b.top-c.top-j,w:b.width,h:b.height},z=Math.max(.6,Math.min(1.5,P.w/250));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ const c=cv.getBoundingClientRect(),b=real.getBoundingClientRect(),r=Math.min(dp(),2400/c.width),w=Math.round(c.width*r),h=Math.round(c.height*r),P={x:b.left-c.left,y:b.top-c.top-j,w:b.width,h:b.height},z=Math.max(.6,Math.min(1.5,P.w/250));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(r,0,0,r,0,0);if(!B)make(P,z);const ink=inkOn(g,r*z);
  let e=0,n=0;HIT.forEach(([t,a,q],i)=>{if(ms>=t)e=Math.max(e*.6,a*Math.exp(-(ms-t)/q)),n=i});
  HIT.forEach(([t],i)=>{if(ms<t||hits!==i)return;hits++;j+=[7,4,8][i]*z;v+=[.9,.5,2.2][i];for(const {s,to} of B)spray(sparks,...to,[14,7,16][i],s<0?Math.PI*.95:Math.PI*1.45,s<0?Math.PI*1.55:Math.PI*2.05,.62*z);
@@ -851,7 +859,7 @@ const frame=()=>{const now=performance.now(),ms=now-t0,dt=Math.min(.033,Math.max
   if(tw>.03){g.beginPath();for(const b of B){for(const [p,,k] of b.twigs)ribbon(g,p,k*z*(n?.75:1.15),0,n?.75:1);ribbon(g,b.run,3.4*z,0,1)}ink(16,'#A8F02C','#D3FF77',tw);ink(0,'transparent','#F6FFE2',tw*.85)}
   g.beginPath();for(const b of B)ribbon(g,b.n[n],.4,5.4*u,1);ink(70,'#A9E62C','#BDF547',al*.5);ink(28,'#B6F23C','#D0FF66',al);ink(8,'#E2FF9C','#FBFFF0',al);ink(0,'transparent','#FFF',al*Math.min(1,e*1.5));for(const {to} of B)ball(g,...to,(60+50*e)*z,al)}
  // Ток между телефонами: дуги тянутся от среднего к боковым, пока те отъезжают, и рвутся.
- const run=ms>190?1-CL((ms-620)/750):0;if(now>arcT){arcT=now+48;arcs=run>0?[-1,1].flatMap(s=>Array.from({length:1+R()*3*run|0},()=>{const x=P.x+P.w*(.5+.5*s),y=P.y+P.h*(.08+R()*.72),l=(18*z+P.w*.95*Math.min(1,o))*(.45+R()*.6);return jag([x,y],[x+s*l,y+(R()-.5)*l*.9],.7,5)})):[]}
+ const run=ms>190?1-CL((ms-620)/750):0;if(now>arcT){arcT=now+48;arcs=run>0&&lite<2?[-1,1].flatMap(s=>Array.from({length:1+R()*3*run|0},()=>{const x=P.x+P.w*(.5+.5*s),y=P.y+P.h*(.08+R()*.72),l=(18*z+P.w*.95*Math.min(1,o))*(.45+R()*.6);return jag([x,y],[x+s*l,y+(R()-.5)*l*.9],.7,5)})):[]}
  if(arcs.length){g.beginPath();for(const p of arcs)ribbon(g,p,3*z,.4,1);ink(14,'#A8F02C','#D8FF7E',.9);ink(0,'transparent','#FBFFF0',.85)}
  fall(g,r,sparks,dt);
  // Дальний конец растворяется в темноте.
@@ -898,7 +906,7 @@ const wire=amp=>{const L=Math.hypot(Q[3][0]-Q[0][0],Q[3][1]-Q[0][1]);return jag(
 const make=()=>{const m=wire(.34),n=[0,1,2].map(k=>{let o=0;return k?m.map(([X,Y],i)=>{o=o*.8+(R()-.5)*8;const q=Math.min(1,(128-i)/20,i/20);return[X+o*q,Y+o*q]}):m}),twigs=[];
  for(let i=0;i<8;i++){const j=12+(i+R()*.9)*13|0,q=m[j],u=m[j+5]||Q[3],a=Math.atan2(u[1]-q[1],u[0]-q[0])+(R()<.5?-1:1)*(.45+R()*.7),l=50+R()*R()*170,p=jag(q,[q[0]+Math.cos(a)*l,q[1]+Math.sin(a)*l],.55,5);twigs.push([p,j/128,3.2]);if(R()<.6){const h=p[10+R()*12|0],b=a+(R()<.5?-1:1)*(.4+R()*.5),k=l*.45;twigs.push([jag(h,[h[0]+Math.cos(b)*k,h[1]+Math.sin(b)*k],.55,4),j/128,2])}}
  bolt={n,twigs,side:[wire(.62),wire(.7)]}};
-const beam=ms=>{const W=duo.clientWidth,H=duo.clientHeight,r=Math.min(2,devicePixelRatio||1),w=Math.round(W*r),h=Math.round(H*1.15*r),z=W/1700*r;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-prev)/1000));prev=now;
+const beam=ms=>{const W=duo.clientWidth,H=duo.clientHeight,r=dp(),w=Math.round(W*r),h=Math.round(H*1.15*r),z=W/1700*r;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-prev)/1000));prev=now;
  if(ms<880||still.matches){bolt=null;hits=0;arcs=[];sparks=[];e=0;return}if(ms>3200)return;if(!bolt){make();sound.boom(HIT.map(([t,a])=>[t-ms,a]),HIT[0][0]-ms,{size:.5,pan:.2})}g.setTransform(z,0,0,z,0,H*.15*r);
  const ink=inkOn(g,z),[X,Y]=Q[3];let n=0;e=0;HIT.forEach(([t,a,q],i)=>{if(ms>=t)e=Math.max(e*.6,a*Math.exp(-(ms-t)/q)),n=i});
  if(ms<1195){const q=CL((ms-880)/270)**1.3,al=ms<1150?.6+.35*R():.8*(1-(ms-1150)/45);g.beginPath();if(ms<1150){ribbon(g,bolt.n[0],3.2,1.4,q);for(const [p,a,v] of bolt.twigs)if(q>a)ribbon(g,p,v*.6,0,CL((q-a)/.3))}bolt.side.forEach((p,i)=>ribbon(g,p,2,0,q*(i?.55:.8)));ink(18,'#A8F02C','#CBFF66',al);ink(0,'transparent','#F0FFD2',al*.8)}
@@ -907,7 +915,7 @@ const beam=ms=>{const W=duo.clientWidth,H=duo.clientHeight,r=Math.min(2,devicePi
   g.beginPath();ribbon(g,bolt.n[n],7*v,8.5*v,1);ink(90,'#A9E62C','#BDF547',al*.55);ink(34,'#B6F23C','#D0FF66',al);ink(10,'#E2FF9C','#FBFFF0',al);ink(0,'transparent','#FFF',al*Math.min(1,e*1.5));
   ball(g,...Q[0],70*(.7+.5*e),al);ball(g,X,Y,150*(.7+.5*e),al)}
  HIT.forEach(([t],i)=>{if(ms<t||hits!==i)return;hits++;spray(sparks,X,Y,[24,10,20][i],Math.PI*1.1,Math.PI*2.2);if(!i)wake($('share'),cv,W/1700,H*.15,bolt.n[0].filter((_,i)=>i%8===0))});
- const run=ms>1190?1-CL((ms-1350)/900):0;if(now>arcT){arcT=now+50;arcs=run>0?Array.from({length:1+R()*3.4*run|0},()=>{const s=R()<.8,[x,y]=s?Q[3]:Q[0],a=R()*6.28,l=(s?70:40)+R()*110*run;return jag([x,y],[x+Math.cos(a)*l,y+Math.sin(a)*l],.8,5)}):[]}
+ const run=ms>1190?1-CL((ms-1350)/900):0;if(now>arcT){arcT=now+50;arcs=run>0&&lite<2?Array.from({length:1+R()*3.4*run|0},()=>{const s=R()<.8,[x,y]=s?Q[3]:Q[0],a=R()*6.28,l=(s?70:40)+R()*110*run;return jag([x,y],[x+Math.cos(a)*l,y+Math.sin(a)*l],.8,5)}):[]}
  if(arcs.length){g.beginPath();for(const p of arcs)ribbon(g,p,3.6,0,1);ink(16,'#A8F02C','#D8FF7E',.85);ink(0,'transparent','#FBFFF0',.8)}
  fall(g,z,sparks,dt)};
 const draw=ms=>{const {s,k}=lens(rig,1700,1200,5.1);da.style.transform=place(k,A.r,A.x*s);db.style.transform=place(k,B.r,B.x*s);
