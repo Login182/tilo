@@ -294,7 +294,7 @@ footer{padding:20px var(--side) 34px;text-align:center;font-size:14px;color:var(
 <section class="fig tall"><div class="room hall" style="--o:.62"><img src="img/room-hall.webp" alt="" loading="lazy"></div><canvas class="dust" data-l=".55 .4" aria-hidden="true"></canvas>
   <div><h2>Кто-то забыл<br>про&nbsp;ноги</h2><p class="lead">Цвет показывает, что поработало за&nbsp;неделю. Чем ярче, тем больше подходов.</p>
   <div class="who" id="who" role="group" aria-label="Фигура"><button aria-pressed="true">Мужчина</button><button aria-pressed="false">Женщина</button></div></div>
-  <button class="man" id="man" aria-label="Повернуть фигуру"><canvas class="shade" id="shade" width="277" height="80"></canvas><canvas width="555" height="1003"></canvas></button>
+  <button class="man" id="man" aria-label="Повернуть фигуру"><canvas class="shade" id="shade" width="277" height="80"></canvas><canvas width="924" height="1670"></canvas></button>
   <ul class="grp" id="grp"><li data-g="chest" style="--b:#FF9078">Грудь</li><li data-g="back" style="--b:#65C9FF">Спина</li><li data-g="shoulders" style="--b:#BB9AFF">Плечи</li><li data-g="arms" style="--b:#FF87BB">Руки</li><li data-g="core" style="--b:#FFC261">Пресс</li><li>Ноги<small>ждут</small></li></ul></section>
 
 <section class="share tall" id="share"><div class="room low"><img src="img/room-gear2.webp" alt="" loading="lazy"></div><canvas class="dust" data-l=".66 .4" aria-hidden="true"></canvas><div><h2><span class="gl" data-k="4"><img src="img/g4.webp" alt="" width="480" height="480"></span>Скинь другу<br>тренировку</h2><p class="lead">Отправь ссылку, и&nbsp;он добавит её себе. Твои веса никто не&nbsp;увидит.</p></div>
@@ -824,21 +824,25 @@ const sides=()=>document.querySelectorAll('.side').forEach(x=>{const r=x.lastEle
 // Манекен: те же ролики и та же подсветка, что в приложении.
 {const c=$('man').children[1].getContext('2d'),sh=$('shade').getContext('2d'),LASTF=31,set={};let who='m',back=false,busy=false,timer,look=false;
 const img=n=>set[n]??=Object.assign(new Image(),{src:`img/${n}.webp`}),have=i=>i.complete&&i.naturalWidth,ready=i=>have(i)?Promise.resolve():i.decode().catch(()=>{});
-const base=(i,a=1)=>{c.globalAlpha=a;c.drawImage(i,0,0,555,1003);c.globalAlpha=1},cell=(i,n)=>{const w=i.naturalWidth/8,h=i.naturalHeight/4;c.drawImage(i,n%8*w,(n/8|0)*h,w,h,0,0,555,1003)};
+const W=924,H=1670,wipe=()=>c.clearRect(0,0,W,H);c.imageSmoothingQuality='high';
+const base=(i,a=1)=>{c.globalAlpha=a;c.drawImage(i,0,0,W,H);c.globalAlpha=1},cell=(i,n)=>{const w=i.width/8,h=i.height/4;c.drawImage(i,n%8*w,(n/8|0)*h,w,h,0,0,W,H)};
+// Кадры поворота распаковываем заранее и держим готовыми: иначе браузер распаковывает лист на первом кадре, и фигура дёргается.
+const reel={},film=n=>reel[n]??=(async()=>{const i=img(n);await ready(i);try{return await createImageBitmap(i)}catch{return i}})(),reels=()=>who==='m'?['m-turn0','m-turn1']:['w-turn0'];
 const VIEW={'m-front':['chest','shoulders','arms','core','back'],'m-back':['back','shoulders','arms'],'w-front':['chest','shoulders','arms','core'],'w-back':['back','shoulders','arms']},words=[...$('grp').children];let glow=[];
 const dark=()=>{glow.forEach(clearTimeout);glow=[];words.forEach(x=>x.classList.remove('on'));for(const i of $('man').querySelectorAll('img'))i.classList.remove('on')};
 // Тень — сама обувь, сплющенная и размытая: идёт за ногами и при повороте.
-const shade=()=>{sh.clearRect(0,0,277,80);sh.drawImage(c.canvas,0,948,555,55,0,16,277,48)};
+const shade=()=>{sh.clearRect(0,0,277,80);sh.drawImage(c.canvas,0,1578,W,92,0,16,277,48)};
 async function stand(){const n=`${who}-${back?'back':'front'}`,b=img(n),L=VIEW[n].map(g=>[g,img(`${n}-${g}`)]);await Promise.all([ready(b),...L.map(x=>ready(x[1]))]);if(n!==`${who}-${back?'back':'front'}`)return;
- c.clearRect(0,0,555,1003);base(b);shade();dark();$('man').querySelectorAll('img').forEach(x=>x.remove());$('man').classList.remove('go2');
+ wipe();base(b);shade();dark();$('man').querySelectorAll('img').forEach(x=>x.remove());$('man').classList.remove('go2');
  L.forEach(([g,o],i)=>{o.alt='';$('man').append(o);const lit=()=>{o.classList.add('on');if(n!=='m-front'||g!=='back')words.find(x=>x.dataset.g===g)?.classList.add('on')};still.matches?lit():glow.push(setTimeout(lit,120+i*260))})}
 async function turn(){
- if(busy)return;busy=true;const me=who,clip=img(`${who}-turn${back?1:0}`),a=img(`${who}-${back?'back':'front'}`),z=img(`${who}-${back?'front':'back'}`);await Promise.all([ready(clip),ready(z)]);if(me!==who){busy=false;return}
+ if(busy)return;busy=true;const me=who,from=back,[clip,a,z]=await Promise.all([film(me==='m'&&from?'m-turn1':me+'-turn0'),...[from,!from].map(async b=>{const i=img(`${me}-${b?'back':'front'}`);await ready(i);return i})]);if(me!==who){busy=false;return}
  $('man').classList.add('go2');dark();await wait(170);const t0=performance.now(),D=still.matches?1:1100;
- await new Promise(done=>{const f=()=>{const t=CL((performance.now()-t0)/D),q=SM(t)*LASTF,e=CL(Math.min(q,LASTF-q)/1.5);if(me!==who)return done();c.clearRect(0,0,555,1003);if(e<1)base(q<4?a:z,1-e*.999);c.globalAlpha=e;cell(clip,Math.round(q));c.globalAlpha=1;shade();t<1?requestAnimationFrame(f):done()};f()});
+ // Чёткий вид и кадр складываем (lighter): вместе они всегда дают целую фигуру. Обычное наложение делало её на миг прозрачной, и она мигала.
+ await new Promise(done=>{const f=()=>{const t=CL((performance.now()-t0)/D),q=SM(t)*LASTF,e=CL(Math.min(q,LASTF-q)/1.5),n=Math.round(q);if(me!==who)return done();wipe();if(e<1)base(q<4?a:z,1-e);if(e>0){c.globalCompositeOperation='lighter';c.globalAlpha=e;cell(clip,me==='w'&&from?LASTF-n:n);c.globalAlpha=1;c.globalCompositeOperation='source-over'}shade();t<1?requestAnimationFrame(f):done()};f()});
  if(me===who){back=!back;await stand()}busy=false;
 }
-const spinOn=()=>{clearInterval(timer);if(look&&!still.matches)timer=setInterval(turn,4600)};
+const spinOn=()=>{clearInterval(timer);if(look)reels().forEach(film);if(look&&!still.matches)timer=setInterval(turn,4600)};
 $('man').onclick=()=>{turn();spinOn()};[...$('who').children].forEach((b,i)=>b.onclick=()=>{who='mw'[i];back=false;[...$('who').children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j));$('man').classList.add('go2');dark();setTimeout(stand,170);spinOn()});
 new IntersectionObserver(([x],o)=>{if(x.isIntersecting){stand();o.disconnect()}},{rootMargin:'900px'}).observe($('man'));seen($('man'),()=>{look=true;spinOn()},()=>{look=false;clearInterval(timer)},.4)}
 
