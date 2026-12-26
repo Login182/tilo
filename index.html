@@ -97,7 +97,9 @@ section.tall::before,.end::before{content:"";position:absolute;z-index:-1;left:0
 .dots i{display:block;width:8px;height:8px;border-radius:4px;background:linear-gradient(var(--lime),var(--lime)) top/100% var(--q,0%) no-repeat rgba(245,246,244,.26);transition:width .45s cubic-bezier(.2,.7,.2,1),height .45s cubic-bezier(.2,.7,.2,1)}
 .dots [aria-current]{height:112px}.dots [aria-current] i{height:88px}.dots button:hover i{background-color:rgba(245,246,244,.5)}
 .spin{position:relative;justify-self:center;margin-block:calc(40px - 1svh) -4svh;height:min(90svh,100svh - 66px,1020px);aspect-ratio:760/1060}
-.spin>*{position:absolute;inset:0;width:100%;height:100%}.spin>img{opacity:0}.spin>img.on{opacity:1}
+.bob,.bob>*{position:absolute;inset:0;width:100%;height:100%}.bob{will-change:transform}.bob>img{opacity:0}.bob>img.on{opacity:1}
+/* Экраны лежат живыми поверх пустого телефона и листаются целиком: пока телефон поворачивается, они не просвечивают друг сквозь друга. Строка состояния стоит на месте. */
+.glass{position:absolute;left:50%;top:50%;width:402px;height:874px;margin:-437px 0 0 -201px;background:#050606;overflow:hidden;will-change:transform}.sc{position:absolute;inset:0;overflow:hidden;visibility:hidden;will-change:transform;background:#050606}.sc>img:first-child,.glass>.top{position:absolute;inset:0;width:100%;height:100%;max-width:none}.sc::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--d,0)}.sc.down>.ly{visibility:hidden}.sc .ly{will-change:auto;transform-style:flat}.slot{position:absolute;border-radius:20px;background:rgba(255,255,255,.085)}.glass>.top{z-index:3;clip-path:inset(0 0 815px)}
 /* Карточки над телефоном: та же камера и те же углы, что в рендере, поэтому ложатся точно в свои места на экране. */
 .rig{position:absolute;inset:0;pointer-events:none}.deck{position:absolute;left:50%;top:50%;width:402px;height:874px;margin:-437px 0 0 -201px;transform-style:preserve-3d;will-change:transform}
 .ly{position:absolute;will-change:transform;transform-style:preserve-3d}.stood{transform-origin:50% 95%}.ly img{position:relative;width:100%;height:100%;max-width:none}
@@ -105,15 +107,15 @@ section.tall::before,.end::before{content:"";position:absolute;z-index:-1;left:0
 /* Толщина: пять плотных слоёв вплотную, около 7 точек. Одного цвета с карточкой, только темнее. Толстая стопка контуров выглядела дёшево. */
 .ly.box>i{position:absolute;inset:0;border-radius:var(--r,20px);opacity:var(--l,0);background:rgb(var(--e));transform:translateZ(calc(var(--n)*-1.4px*var(--l,0)))}
 /* Тень мягкая, лежит только на экране телефона: за его край не выходит. */
-.floor{position:absolute;inset:0;border-radius:55px;overflow:hidden}.sh{position:absolute;border-radius:34px;background:#000;filter:blur(24px)}
+.floor{position:absolute;inset:0;border-radius:55px;overflow:hidden}.sh{position:absolute;border-radius:34px;background:#000;filter:blur(24px);will-change:transform}
 .deck[data-k="0"]{--t:42,44,46;--e:24,25,27}.deck[data-k="1"]{--t:4,5,6;--e:38,46,52}.deck[data-k="2"]{--t:42,44,46;--e:24,25,27}.deck[data-k="3"]{--t:42,44,46;--e:24,25,27}.fly{--t:12,14,12;--e:44,50,44}.ly.lit{--t:200,255,77;--e:118,158,32}
 
 /* «Запиши»: подход записался, полоска стала мятной, снизу выехал таймер. «Проверь»: мышцы загораются по одной. Всё идёт само, когда экран встал. */
 .sg{position:absolute;left:22px;top:397px;width:85.5px;height:6px;border-radius:3px;background:var(--mint)}.sg.now{left:112.5px;background:none;box-shadow:inset 0 0 0 1.5px var(--lime);overflow:hidden}.sg.now::after{content:"";position:absolute;inset:0;background:var(--mint);transform-origin:0 0;transform:scaleX(0)}.sg:last-child{left:203px;background:#2b2e2d}
-.deck.play .sg.now::after{transform:none;transition:transform .45s .5s cubic-bezier(.3,.8,.3,1)}
+.play .sg.now::after{transform:none;transition:transform .45s .5s cubic-bezier(.3,.8,.3,1)}
 .rest{--t:9,66,46;--e:5,38,27}.rest .in{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;display:flex;align-items:center;gap:10px;padding:0 30px;font-size:16px;font-weight:600;color:#C9D6D0}.rest u{width:20px;height:20px;border-radius:50%;background:conic-gradient(var(--mint) calc(var(--q,1)*100%),rgba(245,246,244,.18) 0);-webkit-mask:radial-gradient(closest-side,transparent 72%,#000 76%);mask:radial-gradient(closest-side,transparent 72%,#000 76%)}.rest b{font-size:27px;letter-spacing:-.02em;color:var(--mint);font-variant-numeric:tabular-nums}.rest em{margin-left:auto;font-style:normal;color:var(--ink)}
-.zone{position:absolute;inset:0;display:flex;align-items:center;gap:14px;padding:0 24px;color:#A9AEA9}.zone i{width:9px;height:9px;border-radius:50%;background:#FF9078}.zone p{margin:0 auto 0 0;font-size:17px;line-height:1.3;font-weight:600;color:var(--ink);text-align:left;max-width:none;min-height:0}.zone span{display:block;font-size:14px;color:var(--mint)}
-.stood .mus{position:absolute;inset:0;opacity:0}.deck.play .mus{opacity:1;transition:opacity .55s .3s}.deck.play .mus+.mus{transition-delay:.75s}
+.zone{position:absolute;inset:0;display:flex;align-items:center;gap:14px;padding:0 37px;color:#A9AEA9}.zone i{width:9px;height:9px;border-radius:50%;background:#FF9078}.zone p{margin:0 auto 0 0;font-size:17px;line-height:1.3;font-weight:600;color:var(--ink);text-align:left;max-width:none;min-height:0}.zone span{display:block;font-size:14px;color:var(--mint)}
+.stood .mus{position:absolute;inset:0;opacity:0}.play .mus{opacity:1;transition:opacity .55s .3s}.play .mus+.mus{transition-delay:.75s}
 
 /* Два тапа: палец сам показывает запись подхода, телефон можно трогать. Внутри 1em = 10 точек экрана приложения. */
 .try{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(40px,9vw,150px);align-items:center}
@@ -264,7 +266,7 @@ footer{padding:20px var(--side) 34px;text-align:center;font-size:14px;color:var(
     <li><h2><span class="gl" data-k="3"><img src="img/g3.webp" alt="" width="480" height="480"></span>Проверь баланс</h2><p class="lead">Видно, какие мышцы поработали за&nbsp;неделю, а&nbsp;какие отстали. TILO подскажет, что добавить.</p></li>
   </ul>
   <nav class="dots" id="dots" aria-label="Шаги"><button aria-label="Отметь упражнения" aria-current="step"><i></i></button><button aria-label="Запиши подход"><i></i></button><button aria-label="Смотри, что выросло"><i></i></button><button aria-label="Проверь баланс"><i></i></button></nav>
-  <div class="spin" id="spin"><canvas width="760" height="1060" role="img" aria-label="Телефон с экранами TILO"></canvas><div class="rig" id="rig" aria-hidden="true"><div class="deck" data-k="0"><div class="ly box" data-z="1" data-n="1" style="left:18px;top:210px;width:87px;height:79px;--r:20px"><img data-l="l-build-tile" alt=""></div><div class="ly box" data-z="20" data-s="1.17" style="left:-3px;top:421px;width:408px;height:67px;--r:20px"><img data-l="l-build-row" alt="" style="position:absolute;left:21px;top:1px;width:367px;height:65px"></div><div class="ly box lit" data-z="1" data-n="1" style="left:18px;top:776px;width:367px;height:57px;--r:29px"><img data-l="l-build-done" alt=""></div></div><div class="deck" data-k="1"><div class="ly box" data-z="16" data-s="1.04" style="left:46px;top:273px;width:311px;height:437px;--r:28px"><img data-l="l-run-bare" alt=""><img src="img/l-run-num.webp" alt="" style="position:absolute;left:22px;top:334px;width:108px;height:45px"><b class="sg"></b><b class="sg now"></b><b class="sg"></b></div><div class="ly" data-z="96" data-s="1.3" data-y="-34" style="left:68px;top:321px;width:267px;height:249px;--r:0px"><img src="img/l-run-fig.webp" alt=""></div><div class="ly box rest" data-z="20" data-s="1.17" data-late="1" data-x="-4" style="left:-11px;top:751px;width:424px;height:64px;--r:32px"><div class="in"><u></u><span>Отдых</span><b id="rest">2:00</b><em>Пропустить</em></div></div></div><div class="deck" data-k="2"><div class="ly box" data-z="20" data-s="1.17" style="left:-3px;top:430px;width:408px;height:69px;--r:20px"><img data-l="l-prog-r0" alt="" style="position:absolute;left:21px;top:0;width:367px;height:69px"></div><div class="ly box" data-z="1" data-n="1" style="left:18px;top:506px;width:367px;height:69px;--r:20px"><img data-l="l-prog-r1" alt=""></div><div class="ly box" data-z="1" data-n="1" style="left:18px;top:582px;width:367px;height:69px;--r:20px"><img data-l="l-prog-r2" alt=""></div></div><div class="deck" data-k="3"><div class="ly stood" data-z="90" data-s="1.04" style="left:87px;top:211px;width:229px;height:413px"><img src="img/m-front.webp" alt=""><img class="mus" src="img/m-front-chest.webp" alt=""><img class="mus" src="img/m-front-shoulders.webp" alt=""></div><div class="ly box" data-z="20" data-s="1.17" data-late="1" data-y="-6" style="left:-3px;top:704px;width:408px;height:68px;--r:20px"><div class="zone"><i></i><p>Грудь<span>Работали все зоны</span></p><svg width="9" height="15" viewBox="0 0 9 15"><path d="M1.5 1.5l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div></div></div>
+  <div class="spin" id="spin"><div class="bob"><canvas width="760" height="1060" role="img" aria-label="Телефон с экранами TILO"></canvas><div class="rig" id="rig" aria-hidden="true"><div class="glass" id="glass"><div class="sc"><img data-l="s-build" alt=""></div><div class="sc"><img data-l="s-run" alt=""></div><div class="sc"><img data-l="s-prog" alt=""></div><div class="sc"><img data-l="s-body" alt=""></div><img class="top" data-l="s-build" alt=""></div><div class="deck" data-k="0"><div class="ly box" data-z="1" data-n="1" style="left:18px;top:210px;width:87px;height:79px;--r:20px"><img data-l="l-build-tile" alt=""></div><div class="ly box" data-z="20" data-s="1.17" style="left:-3px;top:421px;width:408px;height:67px;--r:20px"><img data-l="l-build-row" alt="" style="position:absolute;left:21px;top:1px;width:367px;height:65px"></div><div class="ly box lit" data-z="1" data-n="1" style="left:18px;top:776px;width:367px;height:57px;--r:29px"><img data-l="l-build-done" alt=""></div></div><div class="deck" data-k="1"><div class="ly box" data-z="16" data-s="1.04" style="left:46px;top:273px;width:311px;height:437px;--r:28px"><img data-l="l-run-bare" alt=""><img src="img/l-run-num.webp" alt="" style="position:absolute;left:22px;top:334px;width:108px;height:45px"><b class="sg"></b><b class="sg now"></b><b class="sg"></b></div><div class="ly" data-z="96" data-s="1.3" data-y="-34" style="left:68px;top:321px;width:267px;height:249px;--r:0px"><img src="img/l-run-fig.webp" alt=""></div><div class="ly box rest" data-z="20" data-s="1.17" data-late="1" data-x="-4" style="left:-11px;top:751px;width:424px;height:64px;--r:32px"><div class="in"><u></u><span>Отдых</span><b id="rest">2:00</b><em>Пропустить</em></div></div></div><div class="deck" data-k="2"><div class="ly box" data-z="20" data-s="1.17" style="left:-3px;top:430px;width:408px;height:69px;--r:20px"><img data-l="l-prog-r0" alt="" style="position:absolute;left:21px;top:0;width:367px;height:69px"></div><div class="ly box" data-z="1" data-n="1" style="left:18px;top:506px;width:367px;height:69px;--r:20px"><img data-l="l-prog-r1" alt=""></div><div class="ly box" data-z="1" data-n="1" style="left:18px;top:582px;width:367px;height:69px;--r:20px"><img data-l="l-prog-r2" alt=""></div></div><div class="deck" data-k="3"><div class="ly stood" data-z="90" data-s="1.04" style="left:87px;top:211px;width:229px;height:413px"><img src="img/m-front.webp" alt=""><img class="mus" src="img/m-front-chest.webp" alt=""><img class="mus" src="img/m-front-shoulders.webp" alt=""></div><div class="ly box" data-z="20" data-s="1.17" data-late="1" data-y="-6" style="left:-3px;top:704px;width:408px;height:68px;--r:20px"><div class="zone"><i></i><p>Грудь<span>Работали все зоны</span></p><svg width="9" height="15" viewBox="0 0 9 15"><path d="M1.5 1.5l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div></div></div></div>
 </div></section>
 
 <section class="try tall" id="try"><div class="room" style="--o:.8;--at:20% 50%"><img src="img/room-gym.webp" alt="" loading="lazy" style="transform:scaleX(-1)"></div>
@@ -355,7 +357,7 @@ const WORDS={
 'Работали все зоны':['Працювали всі зони','All areas worked'],'Подход 1 из 3, цель 10 повторов':['Підхід 1 з 3, ціль 10 повторень','Set 1 of 3, target 10 reps'],'Подход {0} из {1}, цель 10 повторов':['Підхід {0} з {1}, ціль 10 повторень','Set {0} of {1}, target 10 reps'],'Прошлый раз 42,5 × 10':['Минулого разу 42,5 × 10','Last time 42.5 × 10'],'Новый рекорд, +{0} кг':['Новий рекорд, +{0} кг','New record, +{0} kg'],'42,5 кг':['42,5 кг','42.5 kg'],'+2,5 кг':['+2,5 кг','+2.5 kg'],
 'Тяга штанги в наклоне, 45 на 10. Записать подход':['Тяга штанги в нахилі, 45 на 10. Записати підхід','Barbell row, 45 by 10. Log a set'],'Меньше на 2,5 кг':['Менше на 2,5 кг','2.5 kg less'],'Больше на 2,5 кг':['Більше на 2,5 кг','2.5 kg more'],'Меньше на 1 повтор':['Менше на 1 повторення','1 rep fewer'],'Больше на 1 повтор':['Більше на 1 повторення','1 rep more']};
 // Экраны в телефонах сняты на трёх языках. Картинки, которые отличаются от русских, лежат в img/uk и img/en под теми же именами.
-const {lang:LANG0,scr:SCR0}=window.TILO,OWN=/^(scene|p\d|f\d|s-|side-|duo|d-(page|nav)|l-(build-row|chart-graph|chart-r|prog-r|run-bare|share-c))/;let lang=LANG0,scr=SCR0;
+const {lang:LANG0,scr:SCR0}=window.TILO,OWN=/^(scene|s-|side-|duo|d-(page|nav)|l-(build-row|chart-graph|chart-r|prog-r|run-bare|share-c))/;let lang=LANG0,scr=SCR0;
 const say=(x,l)=>l==='ru'?x:WORDS[x]?.[l==='uk'?0:1]??WORDS[x]?.[0]??x,tr=x=>say(x,lang),tp=(x,...a)=>say(x,scr).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const IMG=n=>`img/${scr!=='ru'&&OWN.test(n)||scr==='en'&&/^l-(chart-gain|build-(tile|done))$/.test(n)?scr+'/':''}${n}.webp`,later=[()=>{for(const [i,z] of [['wm','−'],['wp','+']])$(i).textContent=z+kg(2.5)}];
 const pics=()=>{for(const i of document.querySelectorAll('img[data-l]')){const u=IMG(i.dataset.l);if(i.getAttribute('src')!==u)i.src=u}};pics();
@@ -371,41 +373,74 @@ const FOC=(h,v=20)=>h/2/Math.tan(v*Math.PI/360),PT=.664/402,SM=t=>t*t*(3-2*t),CL
 const place=(k,[rx,ry,rz],x=0,y=0,z=0)=>`translate3d(${x}px,${y}px,${z}px) rotateZ(${-rz}deg) rotateY(${ry}deg) rotateX(${-rx}deg) scale3d(${k},${k},${k}) translateZ(26px)`;
 function lens(rig,rw,rh,dist,v){const u=rig.clientWidth/rw,f=FOC(rh,v);rig.style.perspective=f*u+'px';return{u,s:f/dist*u,k:f/dist*u*PT}}
 
-// Телефон стоит и поворачивается от прокрутки: 4 экрана, между ними по 18 кадров. Карточки выезжают из экрана, пока он стоит, и прячутся на повороте.
-for(const b of document.querySelectorAll('.ly.box'))for(let n=5;n;n--){const i=document.createElement('i');i.style.setProperty('--n',n);b.prepend(i)}
-for(const b of document.querySelectorAll('#rig .ly.box')){let w=b.parentNode.querySelector('.floor');if(!w){w=document.createElement('div');w.className='floor';b.parentNode.prepend(w)}const h=document.createElement('div');h.className='sh';h.style.cssText=['left','top','width','height'].map(k=>k+':'+b.style[k]).join(';');w.append(h);b.sh=h}
-const N=18,HOLD=1.1,TURN=.8,P=[[-12,-24,5],[-8,26,-5],[-11,-21,-5],[-14,14,3]],steps=[...$('steps').children],dots=[...$('dots').children],ctx=$('spin').firstElementChild.getContext('2d'),decks=[...$('rig').children];
-const pic=(src,cls)=>{const i=new Image();i.src=src;i.alt='';if(cls){i.className=cls;$('spin').insertBefore(i,$('rig'))}return i};
-const poses=[0,1,2,3].map(k=>pic(IMG('p'+k),k?'pose':'pose on'));let frames=[],step=0,shown='';
-const load=()=>{if(!frames.length&&!still.matches)frames=[0,1,2].map(k=>Array.from({length:N},(_,i)=>{const f=pic(IMG(`f${k}${String(i+1).padStart(2,'0')}`));f.onload=()=>{shown='';walk()};return f}))};
+// Телефон стоит и поворачивается от прокрутки: 4 положения, между ними по 18 кадров с пустым экраном. Экраны лежат поверх (#glass) и листаются сами, по времени, а не по прокрутке: как медленно ни крути, они не застревают посередине.
+// Карточки выезжают из экрана, пока он стоит, и парят над ним. На повороте они прячутся, на их местах в экране лежат плоские копии.
+const decks=[...$('rig').querySelectorAll('.deck')],glass=[...$('glass').querySelectorAll('.sc')];
+decks.forEach((d,j)=>{for(const e of d.children)if(e.dataset.late!=='1'||j!==1){const c=e.cloneNode(true);if(j===1&&e.dataset.y)c.style.zIndex=1;
+ // У строки на экране своя тихая подложка: гаснет, пока строка поднимается.
+ if(e.dataset.z==='20'){const o=document.createElement('div');o.className='slot';o.style.cssText=`left:18px;width:367px;top:${e.style.top};height:${e.style.height}`;glass[j].append(o);e.bed=o}glass[j].append(c)}});
+for(const b of document.querySelectorAll('.deck .ly.box'))for(let n=5;n;n--){const i=document.createElement('i');i.style.setProperty('--n',n);b.prepend(i)}
+for(const b of document.querySelectorAll('#rig .deck .ly.box')){let w=b.parentNode.querySelector('.floor');if(!w){w=document.createElement('div');w.className='floor';b.parentNode.prepend(w)}const h=document.createElement('div');h.className='sh';h.style.cssText=['left','top','width','height'].map(k=>k+':'+b.style[k]).join(';');w.append(h);b.sh=h}
+// Углы экрана той же формы, что в модели телефона (phone.py, outline): у дуги окружности торчал бы край.
+{const w=402,h=874,R=70.7,k=2/2.35,p=[];for(const [sx,sy,f] of [[1,1,0],[-1,1,1],[-1,-1,0],[1,-1,1]]){const c=[];for(let i=0;i<=14;i++){const t=Math.PI/2*i/14,x=i<14?Math.cos(t)**k:0,y=i?Math.sin(t)**k:0;c.push([w/2+sx*(w/2-R+R*x),h/2+sy*(h/2-R+R*y)])}p.push(...(f?c.reverse():c))}$('glass').style.clipPath=`path("M${p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}Z")`}
+const N=18,HOLD=1.1,TURN=.8,P=[[-12,-24,5],[-8,26,-5],[-11,-21,-5],[-14,14,3]],steps=[...$('steps').children],dots=[...$('dots').children],bob=$('spin').firstElementChild,ctx=bob.firstElementChild.getContext('2d');
+const pic=(src,cls)=>{const i=new Image();i.src=src;i.alt='';if(cls){i.className=cls;$('rig').before(i)}return i};
+const poses=[0,1,2,3].map(k=>pic(`img/p${k}.webp`,k?'pose':'pose on'));let frames=[],step=0,shown='';
+const load=()=>{if(!frames.length&&!still.matches)frames=[0,1,2].map(k=>Array.from({length:N},(_,i)=>{const f=pic(`img/f${k}${String(i+1).padStart(2,'0')}.webp`);f.onload=()=>{shown='';walk()};return f}))};
 // Когда экран встал, отложенные карточки (data-late) выезжают сами: d.age растёт от 0 до 1 за 0,55 с.
-const back=t=>t<=0?0:t>=1?1:1+2.1*(t-1)**3+1.1*(t-1)**2;let stand=-1,stood=0,raf4=0,sec=0;
+const back=t=>t<=0?0:t>=1?1:1+2.1*(t-1)**3+1.1*(t-1)**2;let stand=-1,stood=0,sec=0;
 const restAt=n=>{$('rest').textContent=`${n/60|0}:${String(n%60).padStart(2,'0')}`;$('rest').parentNode.style.setProperty('--q',n/120)};
+const play=(k,on)=>{decks[k].classList.toggle('play',on);glass[k].classList.toggle('play',on);if(!on)decks[k].age=0};
 function settle(k){
- if(k===stand)return;stand=k;clearInterval(sec);cancelAnimationFrame(raf4);if(k<0)return;if(still.matches){decks[k].classList.add('play');decks[k].age=1;return}
- const D=decks[k];D.classList.add('play');stood=performance.now()-(D.age?1500:0);const go=()=>{D.age=CL((performance.now()-stood-950)/550);walk();if(D.age<1&&stand===k)raf4=requestAnimationFrame(go)};raf4=requestAnimationFrame(go);
+ if(k===stand)return;stand=k;clearInterval(sec);if(k<0)return;play(k,true);if(still.matches){decks[k].age=1;return}
+ stood=performance.now()-(decks[k].age?1500:0);
  if(k===1){let n=120;restAt(n);sec=setInterval(()=>{if(performance.now()-stood>1500&&n>0)restAt(--n)},1000)}
 }
 // Телефон стоит ровно между текстом шага и точками. MID — видимая середина телефона вместе с карточкой в долях ширины .spin, ход считаем от настоящих краёв текста.
 const MID=[.488,.498,.499,.525];let side=null;
 const centre=()=>{const S=$('spin');side=null;S.style.translate='';if(innerWidth<861)return;S.style.translate='none';const b=S.getBoundingClientRect(),d=$('dots').querySelector('i').getBoundingClientRect(),w=document.createRange();side=steps.map((li,i)=>{const t=Math.max(...[...li.querySelectorAll('h2,p')].map(e=>{w.selectNodeContents(e);return w.getBoundingClientRect().right}));return(t+d.left)/2-b.left-b.width*MID[i]})};
-function walk(){
- const b=$('tour').getBoundingClientRect();if(b.bottom<-200||b.top>innerHeight*1.2)return;
+// page — какой экран на телефоне, slide — перелистывание, lift — насколько вышли карточки. Экран меняем, только когда карточки легли на место.
+let page=0,slide=null,lift=0,last=0,loop=0;
+const FLIP=460,EASE=t=>1-(1-t)**3,wave=(s,T,f)=>Math.sin(s*Math.PI*2/T+f);
+function walk(){if(still.matches)frame(0);else if(!loop){last=0;loop=requestAnimationFrame(frame)}}
+function frame(now){
+ loop=0;const b=$('tour').getBoundingClientRect(),near=b.bottom>-200&&b.top<innerHeight*1.2;if(!near){settle(-1);return}
+ if(!still.matches)loop=requestAnimationFrame(frame);
+ const dt=last?Math.min(60,now-last):16,s=now/1000;last=now;
  const all=4*HOLD+3*TURN,T=CL(-b.top/(b.height-innerHeight))*all;let p=T*.9999,k=0;
  while(k<3&&p>=HOLD+TURN){p-=HOLD+TURN;k++}
- let t=p<HOLD||k===3?-1:(p-HOLD)/TURN;const i=Math.min(N-1,t*N|0),f=t>=0&&frames[k]?.[i],ok=f&&f.complete&&f.naturalWidth;if(!ok&&t>=0)t=t>.5?1:0;
- const at=t>.5?k+1:k,key=ok?f.src:'p'+at,q=ok?(i+1)/(N+1):Math.max(0,t),g=SM(q),mixed=SM(CL((q-.32)/.36));
- if(key!==shown){shown=key;ctx.clearRect(0,0,760,1060);if(ok)ctx.drawImage(f,0,0);poses.forEach((x,i)=>x.classList.toggle('on',!ok&&i===at))}
- const a=ok?P[k].map((v,j)=>v+(P[k+1][j]-v)*g):P[at],{k:sc}=lens($('rig'),760,1060,4.6),enter=still.matches?1:SM(CL((innerHeight*.55-b.top)/(innerHeight*.55)));
- if(side)$('spin').style.translate=`${ok?side[k]+(side[k+1]-side[k])*g:side[at]}px 0`;
- if(t<0||!ok)settle(b.top<innerHeight*.35?at:-1);else if(mixed>.95||mixed<.05)settle(mixed>.5?k+1:k);else settle(-1);
- decks.forEach((d,j)=>{
-  const op=ok?(j===k?1-mixed:j===k+1?mixed:0):+(j===at);d.style.visibility=op>.001?'visible':'hidden';if(op<=.001){d.age=still.matches?1:0;d.classList.remove('play');return}
-  let L=t<0||!ok?1:j===k?1-SM(CL(q/.4)):SM(CL((q-.6)/.4));if(j===0&&k===0&&t<0)L=enter;
-  d.style.transform=place(sc,a);
-  // Карточка поднимается прямо от экрана, невысоко, вбок её не поправляем: строка вылетает ровно из экрана и на повёрнутом телефоне уходит чуть в сторону взгляда экрана. Фигуры без толщины держим ровно над своим местом (hold). data-s: во сколько раз крупнее.
-  // data-up: манекен стоит на экране и поднимается с него к зрителю. Повёрнут ровно как телефон. data-n: слой остаётся на экране.
-  for(const e of d.children){if(!e.dataset.z)continue;const {z,s=1,up=0,n,x:dx=0,y:dy=0,late}=e.dataset,hold=e.classList.contains('box')?0:1,l=late?L*back(d.age||0):L,q=z*l,x=+dx-Math.tan(a[1]*Math.PI/180)*z*hold,y=+dy-Math.tan(a[0]*Math.PI/180)*z;e.style.transform=`translate3d(${x*l}px,${y*l}px,${q}px) ${+up?`rotateX(${a[0]*.34*l}deg) `:''}scale(${1+(s-1)*l})`;const o=late==='1'&&j===1?CL((d.age||0)*4)*L:1;e.style.opacity=op*o;e.style.setProperty('--l',n?0:CL(l));if(e.sh){e.sh.style.transform=`translate(${q*.12}px,${q*.34}px) scale(${1+(s-1)*l*.9})`;e.sh.style.opacity=n?0:op*o*CL(l)*.62}}
+ let t=p<HOLD||k===3?-1:(p-HOLD)/TURN;const j=Math.round(Math.max(0,t)*(N+1)),f=t>=0&&j>0&&j<=N?frames[k]?.[j-1]:null,ok=!!f&&f.complete&&f.naturalWidth>0,turn=t>=0&&!!frames[k]&&(ok||j===0||j>N);
+ const at=t>.5?k+1:k,rest=turn?(j>N?k+1:k):at,key=ok?f.src:'p'+rest;
+ if(key!==shown){shown=key;ctx.clearRect(0,0,760,1060);if(ok)ctx.drawImage(f,0,0);poses.forEach((x,i)=>x.classList.toggle('on',!ok&&i===rest))}
+ // Кадров 18, а поворот плавный: недостающие доли угла добавляет наклон готовой картинки вместе со всем, что на ней.
+ const mix=g=>P[k].map((v,i)=>v+(P[k+1][i]-v)*g),g=turn?SM(t):0,a=turn?mix(SM(j/(N+1))):P[at],w=turn?mix(g).map((v,i)=>v-a[i]):[0,0,0],{k:sc}=lens($('rig'),760,1060,4.6);
+ if(side)$('spin').style.translate=`${turn?side[k]+(side[k+1]-side[k])*g:side[at]}px 0`;
+ const calm=still.matches?0:1,y=calm*wave(s,6.4,0)*.0085*$('rig').clientHeight;
+ w[0]+=calm*wave(s,8.2,1.1)*1.5;w[1]+=calm*wave(s,9.6,.4)*2.4;w[2]+=calm*wave(s,11,2)*.55;
+ bob.style.transform=`perspective(${$('rig').style.perspective}) translateY(${y}px) rotateZ(${-w[2]}deg) rotateY(${w[1]}deg) rotateX(${-w[0]}deg)`;
+ // Экран и карточки
+ const enter=k===0&&t<0?SM(CL((innerHeight*.55-b.top)/(innerHeight*.55))):1,want=t<0?enter:turn?SM(CL(Math.abs(t-.5)/.5*1.5-.5)):1;
+ if(still.matches){if(page!==at){play(page,false);page=at}lift=1}
+ else{
+  const goal=slide||page!==at?0:want;lift+=Math.max(-dt/240,Math.min(dt/460,goal-lift));if(lift<.004&&!goal)lift=0;
+  if(!slide&&page!==at&&!lift)slide={from:page,to:at,t:0};
+  if(slide){slide.t+=dt/FLIP;if(slide.t>=1){play(slide.from,false);page=slide.to;slide=null}}
+ }
+ settle(!slide&&page===at&&want>.02&&b.top<innerHeight*.35?at:slide||page!==at?-1:stand);
+ const D=decks[page];if(!still.matches&&stand===page)D.age=CL((now-stood-950)/550);
+ const base=place(sc,a);$('glass').style.transform=base;
+ glass.forEach((x,i)=>{
+  const u=slide&&(i===slide.to||i===slide.from)?EASE(slide.t):-1,dir=slide?Math.sign(slide.to-slide.from):0,on=u>=0||!slide&&i===page;x.style.visibility=on?'visible':'hidden';if(!on)return;
+  // Как в приложении на айфоне: новый экран наезжает сбоку целиком, прежний чуть уходит под него и темнеет.
+  const top=slide&&(dir>0?i===slide.to:i===slide.from),d=!slide?0:top?(dir>0?1-u:u)*100:(dir>0?-u:u-1)*26;x.style.zIndex=top?2:1;x.style.transform=`translateX(${d}%)`;x.style.setProperty('--d',!slide||top?0:.6*(dir>0?u:1-u));x.classList.toggle('down',!slide&&lift>0);if(!on||slide||!lift)for(const o of x.querySelectorAll('.slot'))o.style.opacity=1;
+ });
+ decks.forEach((d,i)=>{
+  const on=!slide&&i===page&&lift>0;d.style.visibility=on?'visible':'hidden';if(!on)return;d.style.transform=base;const L=SM(lift);
+  // Карточка поднимается прямо от экрана, невысоко, вбок её не поправляем: строка вылетает ровно из экрана и на повёрнутом телефоне уходит чуть в сторону взгляда экрана. Фигуры без толщины держим ровно над своим местом (hold). data-s: во сколько раз крупнее. data-n: слой остаётся на экране.
+  // Поднятое парит: у каждой карточки свой ход и свой наклон, тень отзывается на высоту.
+  let c=0;for(const e of d.children){if(!e.dataset.z)continue;c++;const {z,s:big=1,n,x:dx=0,y:dy=0,late}=e.dataset,hold=e.classList.contains('box')?0:1,l=late?L*back(d.age||0):L,air=calm*(n?0:CL(l)),f=c*2.1+i,q=z*l+air*(8+7*wave(s,4.6+c*.5,f)),x=+dx-Math.tan(a[1]*Math.PI/180)*z*hold,yy=+dy-Math.tan(a[0]*Math.PI/180)*z,k=1+(big-1)*l;
+   e.style.transform=`translate3d(${x*l+air*1.6*wave(s,7.4,f+1)}px,${yy*l+air*6.5*wave(s,5.2+c*.4,f+2)}px,${q}px) rotateZ(${air*.7*wave(s,8.6,f)}deg) rotateY(${air*2.6*wave(s,6.8,f+.7)}deg) rotateX(${air*(hold?1.4:3)*wave(s,5.8,f+1.9)}deg) scale(${k})`;
+   const o=late==='1'&&i===1?CL((d.age||0)*4)*CL(lift*3):1;e.style.opacity=o;e.style.setProperty('--l',n?0:CL(l));if(e.bed)e.bed.style.opacity=1-CL(l);if(e.sh){e.sh.style.transform=`translate(${q*.12}px,${q*.5}px) scale(${1+(big-1)*l*.9})`;e.sh.style.opacity=n?0:o*CL(l)*(.62-air*.012*(q-z*l))}}
  });
  dots.forEach((x,i)=>{const a=i?i*(HOLD+TURN)-TURN/2:0,z=i<3?(i+1)*(HOLD+TURN)-TURN/2:all;x.firstChild.style.setProperty('--q',(i<at?100:i>at?0:100*CL((T-a)/(z-a)))+'%')});
  if(at!==step){step=at;dots.forEach((x,i)=>i===at?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));steps.forEach((x,i)=>{x.classList.toggle('on',i===at);x.classList.toggle('gone',i<at)})}
@@ -413,7 +448,7 @@ function walk(){
 dots.forEach((x,i)=>x.onclick=()=>{const e=$('tour');scrollTo({top:e.offsetTop+(e.offsetHeight-innerHeight)*(i*(HOLD+TURN)+HOLD*.5)/(4*HOLD+3*TURN),behavior:still.matches?'auto':'smooth'})});
 centre();addEventListener('scroll',walk,{passive:true});addEventListener('resize',()=>{centre();walk()});document.fonts?.ready.then(()=>{centre();walk()});walk();
 {const m=$('man'),f=()=>{const b=m.getBoundingClientRect();m.parentNode.style.setProperty('--mx',b.left+b.width/2+'px')};f();addEventListener('resize',f);document.fonts?.ready.then(f)}
-later.push(()=>{centre();walk();if(poses[0].getAttribute('src')===IMG('p0'))return;poses.forEach((p,k)=>p.src=IMG('p'+k));if(frames.length){frames=[];load()}shown='';walk()});
+later.push(()=>{centre();walk()});
 new IntersectionObserver(([x],o)=>{if(x.isIntersecting){load();o.disconnect()}},{rootMargin:'1200px'}).observe($('tour'));
 
 // Ряд едет сам и задерживается на каждом упражнении. Можно двигать рукой, стрелками или нажать на соседнее. Последние четыре числа — границы фигуры в картинке: по ним одинаковые промежутки.
