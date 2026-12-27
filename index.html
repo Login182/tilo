@@ -36,7 +36,7 @@ p{color:var(--soft);text-wrap:pretty}
 .lime,.big{color:var(--lime)}
 img,canvas{display:block;max-width:100%;height:auto}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+:focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:10px}.pt :focus-visible{outline:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 34px;border-radius:30px;background:var(--lime);color:#0B0D07;font-weight:700;text-decoration:none;transition:transform .2s}
 .btn:hover{transform:scale(1.03)}.btn:active{transform:scale(.97)}
 section{position:relative;padding-inline:var(--side);overflow-x:clip}
@@ -467,7 +467,7 @@ new IntersectionObserver(([x],o)=>{if(x.isIntersecting){load();o.disconnect()}},
 // Ряд едет сам и задерживается на каждом упражнении. Можно двигать рукой, стрелками или нажать на соседнее. Тот, кто в центре, делает два повтора, замирает и гаснет, уезжая вбок. Последние числа — ширина и высота фигуры и сколько у неё поз.
 const X=[["squat","Присед","legs",0.713,0.861,2],["pulldown","Тяга верхнего блока","back",0.528,0.813,2],["bench","Жим лёжа","chest",0.862,0.904,2],["dbcurl","Сгибания с гантелями","arms",0.441,0.882,2],["legpress","Жим ногами","legs",0.689,0.564,2],["ohp","Жим гантелей сидя","shoulders",0.545,0.915,2],["row","Тяга штанги в наклоне","back",0.59,0.695,2],["lateral","Махи в стороны","shoulders",0.653,0.882,2],["incdb","Жим гантелей на наклонной","chest",0.693,0.822,2],["tri","Трицепс на блоке","arms",0.424,0.939,2],["bicycle","Велосипед","core",0.927,0.377,3],["ohpbar","Жим штанги стоя","shoulders",0.706,1.064,2],["seatrow","Тяга сидя на блоке","back",0.689,0.653,2],["dips","Отжимания на брусьях","chest",0.575,0.882,2],["legext","Разгибания ног в тренажёре","legs",0.65,0.778,2],["bbcurl","Сгибания со штангой","arms",0.513,0.871,2],["airbike","Аэробайк","cardio",0.58,0.882,2],["lunge","Выпады","legs",0.481,0.893,3],["legcurl","Сгибания ног лёжа","legs",0.752,0.786,2],["stretch","Растяжка","mobility",0.355,0.861,1],["hipthrust","Ягодичный мост со штангой","legs",0.746,0.564,2]],
  GR={chest:['Грудь','#FF9078'],back:['Спина','#65C9FF'],legs:['Ноги','#65E7BD'],shoulders:['Плечи','#BB9AFF'],arms:['Руки','#FF87BB'],core:['Пресс','#FFC261'],cardio:['Кардио','#5FE0E6'],mobility:['Растяжка','#99ADFF']},SUM={legs:28,arms:22,chest:16,back:16,shoulders:12,core:11,cardio:7,mobility:10};
-{const box=$('wheel'),M=X.length;later.push(()=>{if(X[on])$('what').firstElementChild.children[0].textContent=tr(X[on][1])});box.innerHTML=X.map(([k,n,,,,q])=>`<figure><img data-src="img/x-${k}.webp" alt=""><img data-src="img/x-${k}.webp" alt="${n}">${[2,3].map(i=>i>q?'':`<img data-src="img/x-${k}-${i}.webp" alt="">`).join('')}</figure>`).join('');
+{const box=$('wheel'),M=X.length;later.push(()=>{if(X[on])$('what').firstElementChild.children[0].textContent=tr(X[on][1])});box.innerHTML=X.map(([k,n,,,,q])=>`<figure><img data-src="img/x-${k}.webp?157319" alt=""><img data-src="img/x-${k}.webp?157319" alt="${n}">${[2,3].map(i=>i>q?'':`<img data-src="img/x-${k}-${i}.webp?157319" alt="">`).join('')}</figure>`).join('');
 $('sum').innerHTML=Object.entries(SUM).map(([g,n])=>`<li><button data-g="${g}">${GR[g][0]}<i>${n}</i></button></li>`).join('');const tags=[...$('sum').querySelectorAll('button')];
 const items=[...box.children];let pos=0,run=null,rest=0,act=0,hot=null,lean=0,lv=0,was=0,last=0,on=-1,raf,drag=null,vis=false,Z=0,wd=[],all=0;
 // Ход к следующему: резко срывается с места, проскакивает почти весь путь и долго, мягко тормозит в центре. Потом пауза и снова рывок. sharp — от руки: без разгона, сразу на скорости.
@@ -944,6 +944,8 @@ const talk=()=>{document.documentElement.lang=lang;document.title=tr(title);desc
 // «Скачать» ведёт в самый низ: там магазины видны целиком вместе с кадром.
 for(const a of document.querySelectorAll('a[href="#get"]'))a.onclick=e=>{e.preventDefault();scrollTo({top:document.documentElement.scrollHeight,behavior:still.matches?'auto':'smooth'})};
 {const m=$('langs'),p=m.previousElementSibling,set=v=>{p.setAttribute('aria-expanded',v);m.classList.toggle('on',v)};p.onclick=()=>set(!m.classList.contains('on'));m.addEventListener('click',()=>{set(false);p.focus({preventScroll:true})});
+// Рамка фокуса только тем, кто ходит по странице клавишей Tab.
+addEventListener('pointerdown',()=>document.documentElement.classList.add('pt'),true);addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.remove('pt')},true);
 addEventListener('pointerdown',e=>{if(!$('lang').contains(e.target))set(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('on')){set(false);p.focus()}});$('lang').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('lang').contains(e.relatedTarget))set(false)})}
 for(const b of $('langs').children)b.onclick=()=>{lang=b.dataset.lang;const was=scr;scr=lang;try{localStorage.setItem('tilo-lang',lang)}catch{}if(scr!==was)pics();talk()};
 talk()}
